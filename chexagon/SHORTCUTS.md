@@ -16,7 +16,7 @@ PLAN = `TODAY,TODAYPLAN,NEXT,NEXTPLAN`
 - TODAYPLAN, NEXTPLAN: 24 digits, one per hour (0 = midnight hour):
   - 0 quiet
   - 1 pop up every time
-  - 2 often: every 3rd trigger, or the next trigger once 60+ minutes have passed since the last pop-up
+  - 2 often: every 3rd unlock (trigger), or the next trigger once 60+ minutes have passed since the last pop-up
   - 3 at most every 720 minutes (one early reminder)
   - 4 at most once a day
 - Any day after NEXT (a school day was missed) = pop up every time.
@@ -54,8 +54,10 @@ PLAN = `TODAY,TODAYPLAN,NEXT,NEXTPLAN`
 
 ## 3. Automations (Shortcuts > Automation), each Run Immediately -> Homework Check
 
-- Time of Day, weekly Mon-Fri. School: 3:30 PM, 5 PM, 6 PM, 7 PM, 7:30 PM, 8 PM, 8:30 PM. Homeschool: 8 AM, 12 PM, 1:30 PM, 3 PM, 4 PM, 5 PM, 6 PM.
+- Time of Day, weekly Mon-Fri: every hour from the start hour to 9 PM.
 - App Is Opened: games and streaming apps (not YouTube or Khan Academy).
   iOS has no "unlocked" trigger, so app opens stand in for unlocks.
-- For the "after an hour" rule, add hourly Time of Day automations across the
-  "often" window (School: 5 PM, 6 PM; Homeschool: 12 PM, 1 PM, 2 PM).
+- For the "after an hour" rule, add hourly Time of Day automations from the
+  start hour (School 3 PM, Homeschool 9 AM by default) until bedtime.
+- Automatic plan: before the start hour quiet; first 2 hours once; next 2 hours
+  often; after that every time. Day 1, or after a missed day: every time.
