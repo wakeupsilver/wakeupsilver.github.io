@@ -300,7 +300,6 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
       </ol>
     </div>
     <label class="tog"><input type="checkbox" id="g-done"> Pop-ups are set up on this device</label>
-    <p class="note" style="margin:0">If the pop-up opens Safari showing the starter list instead of your list, add the page to the Home Screen again with Open as Web App turned off, so both share one list.</p>
     <div class="row2"><button class="btn" id="g-close" type="button">Done</button></div>
   </div>
 </dialog>
@@ -587,7 +586,7 @@ function payload(){
   const PN=plan(m,done?st:0);
   return [today,PDy,N,PN].join(',');
 }
-function writePlan(){S.lastPlan=payload();save();location.href='shortcuts://run-shortcut?name='+encodeURIComponent(S.sc||'Homework Done')+'&input=text&text='+encodeURIComponent(S.lastPlan)}
+function writePlan(){S.lastPlan=payload();save();const back=location.href.split('#')[0].split('?')[0];location.href='shortcuts://x-callback-url/run-shortcut?name='+encodeURIComponent(S.sc||'Homework Done')+'&input=text&text='+encodeURIComponent(S.lastPlan)+(standalone()?'':'&x-success='+encodeURIComponent(back))}
 function toggle(id){
   const c=context();if(!c.dk2)return;
   const arr=new Set(S.done[c.dk2]||[]);
@@ -695,7 +694,7 @@ function openGuide(){
   {const st=startHour();$('g-times').textContent=Array.from({length:Math.max(1,22-st)},(_,k)=>hourName(st+k)).join(', ')}
   $('g-name').textContent=S.sc;$('g-done').checked=S.setup;
   const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  $('g-home').textContent=standalone?'Chexagon is on your Home Screen. Three short steps to make it pop up.':'Install Chexagon first with the Install button on the main screen, then open it from your Home Screen and come back here.';
+  $('g-home').textContent=standalone||S.installed?'Chexagon is on your Home Screen. Three short steps to make it pop up.':'Install Chexagon first with the Install button on the main screen, then open it from your Home Screen and come back here.';
   $('guide').showModal();
 }
 $('g-test').addEventListener('click',writePlan);
@@ -703,7 +702,7 @@ $('g-copy').addEventListener('click',async()=>{const u=location.href.split('#')[
 $('g-done').addEventListener('change',()=>{S.setup=$('g-done').checked;save();render();showInstCard()});
 $('popbtn').addEventListener('click',openGuide);
 $('g-close').addEventListener('click',()=>$('guide').close());
-$('ask-yes').addEventListener('click',()=>{S.ask='yes';save();$('ask').close();if(standalone())openGuide();else openInstall(openGuide)});
+$('ask-yes').addEventListener('click',()=>{S.ask='yes';save();$('ask').close();if(standalone()||S.installed)openGuide();else openInstall(openGuide)});
 $('ask-no').addEventListener('click',()=>{S.ask='no';save();$('ask').close()});
 $('offbtn').addEventListener('click',()=>{S.fired=dkey(new Date());save();writePlan()});
 function popUI(){const m=S.manual??3,a=!!S.autop,hm=S.sched==='home';
@@ -732,7 +731,7 @@ const LIVE='https://wakeupsilver.github.io/chexagon/';
 let bip=null,afterInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;showInstCard()});
 addEventListener('appinstalled',()=>{bip=null;S.installed=1;save();showInstCard();$('i-body').innerHTML='<p style="margin:0;font-weight:700">Installed. Open Chexagon from your Home Screen, Dock or app list from now on.</p>'});
-function showInstCard(){$('instcard').hidden=standalone()||!!S.installed&&!bip;$('popcard').hidden=!standalone()||!!S.setup}
+function showInstCard(){$('instcard').hidden=standalone()||!!S.installed&&!bip;$('popcard').hidden=!(standalone()||S.installed)||!!S.setup}
 const shareIco='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M10 12H8v13h14V12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 4v14M10 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const addIco='<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="5" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 10v10M10 15h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const moreIco='<svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true" style="vertical-align:middle"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -740,14 +739,14 @@ const appIco='<img src="icon-180.png" alt="">';
 function openInstall(next){
   afterInstall=next||null;
   const B=$('i-body');let h='';
-  const nextBtn=next?'<div class="row2"><button class="btn" id="i-next" type="button">I did it, next step</button></div>':'';
+  const nextBtn=next?'<div class="row2"><button class="btn" id="i-next" type="button">I did it, next step</button></div>':'<div class="row2"><button class="btn" id="i-added" type="button">I added it</button></div>';
   if(standalone())h='<p style="margin:0;font-weight:700">Chexagon is already installed and running as an app.</p>'+(next?'<div class="row2"><button class="btn" id="i-next" type="button">Next step</button></div>':'');
   else if(framed)h=`<p style="margin:0">This is a preview. To install, open the real app page in your browser:</p><p style="margin:0"><a href="${LIVE}" target="_blank" rel="noopener" style="color:var(--fl);font-weight:800">${LIVE}</a></p><div class="row2"><button class="btn y" id="i-copy" type="button">Copy the link</button></div>`;
   else if(bip)h='<p style="margin:0">Your browser can install Chexagon for you. Tap Install now and confirm.</p><div class="row2"><button class="btn" id="i-go" type="button">Install now</button></div>';
   else if(isIOS)h=`<p style="margin:0">Apple only lets you do this part yourself, but it takes four taps:</p><ol class="ist">
     <li>${shareIco}<span>Tap the <span class="kbd">Share</span> button. Don\'t see it? Tap <span class="kbd">•••</span> first.</span></li>
     <li>${addIco}<span>Tap <span class="kbd">Add to Home Screen</span>. Don't see it? Scroll down, or tap <span class="kbd">${moreIco} View More</span> first.</span></li>
-    <li><span>Leave <span class="kbd">Open as Web App</span> on, then tap <span class="kbd">Add</span>.</span></li>
+    <li><span>Turn <b>off</b> <span class="kbd">Open as Web App</span> (so pop-ups and the app share one list), then tap <span class="kbd">Add</span>.</span></li>
     <li>${appIco}<span>Open Chexagon from its new icon on your Home Screen.</span></li></ol>${isSafari?'':'<p class="note" style="margin:0">Using another browser? Its Share menu has Add to Home Screen too. If not, open this page in Safari.</p>'}`+nextBtn;
   else if(isMac&&isSafari)h=`<ol class="ist"><li><span>In the menu bar, choose <span class="kbd">File</span> then <span class="kbd">Add to Dock</span>.</span></li><li><span>Click <span class="kbd">Add</span>. Chexagon now has its own Dock icon.</span></li><li>${appIco}<span>Want it to open every time the Mac starts? System Settings, General, Login Items, then + and pick Chexagon from Applications.</span></li></ol>`+nextBtn;
   else if(isAndroid)h=`<ol class="ist"><li><span>Tap the browser menu <span class="kbd">⋮</span>.</span></li><li><span>Tap <span class="kbd">Install app</span> or <span class="kbd">Add to Home screen</span>.</span></li><li>${appIco}<span>Open Chexagon from its new icon.</span></li></ol>`+nextBtn;
@@ -760,7 +759,8 @@ $('i-body').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='i-go'&&bip){bip.prompt();const r=await bip.userChoice.catch(()=>({}));bip=null;if(r.outcome==='accepted'){S.installed=1;save();$('i-body').innerHTML='<p style="margin:0;font-weight:700">Installed. Open Chexagon from your Home Screen, Dock or app list from now on.</p>'+(afterInstall?'<div class="row2"><button class="btn" id="i-next" type="button">Next step</button></div>':'')}else openInstall(afterInstall);showInstCard()}
   if(t.id==='i-copy'){try{await navigator.clipboard.writeText(framed?LIVE:location.href.split('#')[0]);t.textContent='Copied'}catch(_){t.textContent=framed?LIVE:location.href}}
-  if(t.id==='i-next'){$('inst').close();const n=afterInstall;afterInstall=null;n&&n()}
+  if(t.id==='i-added'){S.installed=1;save();showInstCard();$('inst').close();if(!S.setup)setTimeout(()=>{try{$('ask').showModal()}catch(_){}},400)}
+  if(t.id==='i-next'){S.installed=1;save();showInstCard();$('inst').close();const n=afterInstall;afterInstall=null;n&&n()}
 });
 $('i-close').addEventListener('click',()=>$('inst').close());
 $('instbtn').addEventListener('click',()=>openInstall());
@@ -769,13 +769,13 @@ showInstCard();
 render();
 {let seen=0;const firstRun=setInterval(()=>{
   if(document.hidden||document.querySelector('dialog[open]')||drag)return;seen++;
-  if(standalone()){ if(S.ask){clearInterval(firstRun);return} if(seen>=2){clearInterval(firstRun);try{$('ask').showModal()}catch(_){}} }
+  if(standalone()||S.installed){ if(S.ask){clearInterval(firstRun);return} if(seen>=2){clearInterval(firstRun);try{$('ask').showModal()}catch(_){}} }
   else{ if(S.instAsked||S.installed){clearInterval(firstRun);return} if(seen>=20){clearInterval(firstRun);S.instAsked=1;save();openInstall()} }
 },1000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 setInterval(render,60000);
 /* updates: check GitHub for a newer version whenever the app comes to the front */
-const APP_V=33;
+const APP_V=34;
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
 let lastCheck=0,newV=0;
