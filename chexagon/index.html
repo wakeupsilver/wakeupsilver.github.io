@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chexagon</title>
-<meta name="claude:search" content="Chexagon is a homework-first daily checklist made to live on an iPad home screen. A child checks off hexagon tiles for school-day tasks like making the bed, exercising and math, opens linked videos or apps from each task, adds or swipes away items, gets a free-to-play screen once everything is done, and sees a contribution-style grid of past school days with streaks, also shown as a tile wall across the top of the main screen. It looks like a bright tiled wall of flamingo, tangerine, butter, pool and cobalt hexagons.">
+<meta name="claude:search" content="Chexagon is a homework-first daily checklist made to live on an iPad home screen. A child checks off hexagons for school-day tasks like making the bed, exercising and math, opens linked videos or apps from each task, adds or swipes away items, gets a free-to-play screen once everything is done, and sees a contribution-style grid of past school days with streaks, also shown as a honeycomb across the top of the main screen. It looks like a bright honeycomb of flamingo, tangerine, butter, aqua and lilac hexagons on cobalt.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,9 +35,9 @@ main{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) ma
 #wlab{flex:none}
 .wall text{font:700 11px Nunito,ui-rounded,sans-serif;fill:rgba(255,255,255,.55)}
 #dlayer .dt{opacity:0;transform-box:fill-box;transform-origin:center}
-#dlayer.in .dt{animation:tin .45s cubic-bezier(.3,1.5,.5,1) forwards;animation-delay:var(--d)}
+#dlayer.in .dt{animation:tin .55s cubic-bezier(.25,1.4,.5,1) forwards;animation-delay:var(--d)}
 #dlayer.out .dt{opacity:1;animation:tout .6s ease forwards;animation-delay:var(--e)}
-@keyframes tin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes tin{0%{opacity:0;transform:translateY(-16px) scale(.9,.08) skewX(-28deg)}55%{opacity:1;transform:translateY(3px) scale(1.04,1.15) skewX(6deg)}80%{transform:translateY(-1px) scale(1,.96) skewX(-2deg)}100%{opacity:1;transform:none}}
 @keyframes tout{from{opacity:1}to{opacity:0}}
 #dtext{margin:10px 4px 0;min-height:22px;color:#fff;font:600 17px/1.3 Fredoka,ui-rounded,sans-serif;text-align:center;opacity:0;transition:opacity .5s}
 #dtext.show{opacity:1}
@@ -152,7 +152,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
   <div id="banner"></div>
   <ul id="list"></ul>
   <div style="margin-top:10px"><button class="add" id="add" type="button"><span class="hx"></span>Add something</button></div>
-  <p id="hint">Tap a task to check it off. Swipe it left to edit or delete. Tap the tile wall for your history.</p>
+  <p id="hint">Tap a task to check it off. Swipe it left to edit or delete. Tap the hexagons for your history.</p>
   <footer>
     <button class="btn" id="setbtn" type="button">Settings and pop-ups</button>
   </footer>
@@ -164,7 +164,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
     <label>What to do<input type="text" id="f-name" maxlength="60" placeholder="Read for 20 minutes" required></label>
     <label>Launcher link <small>Optional. A web address or app link that the Start button opens.</small><input type="url" id="f-link" placeholder="https://"></label>
     <div><label style="margin-bottom:6px">Which days</label><div class="chips" id="f-days"></div></div>
-    <div><label style="margin-bottom:6px">Tile colour</label><div class="sw" id="f-col"></div></div>
+    <div><label style="margin-bottom:6px">Colour</label><div class="sw" id="f-col"></div></div>
     <div class="row2">
       <button class="btn alt grow" id="f-del" type="button">Delete</button>
       <button class="btn alt" id="f-cancel" type="button">Cancel</button>
@@ -176,7 +176,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
 <dialog id="ask">
   <div>
     <h2>Homework first?</h2>
-    <p style="margin:0">Chexagon can pop up on school days until today's list is done. Once every tile is checked it leaves you alone until the next school day.</p>
+    <p style="margin:0">Chexagon can pop up on school days until today's list is done. Once every hexagon is checked it leaves you alone until the next school day.</p>
     <p class="note" style="margin:0">Saying yes walks you through a two-minute setup in the Shortcuts app. iPadOS will ask you to allow it there.</p>
     <div class="row2">
       <button class="btn alt" id="ask-no" type="button">Not now</button>
@@ -266,14 +266,15 @@ const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const DL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const defaults=()=>[
-  {id:'bed',t:'Make your bed',u:'',d:null,c:2},
-  {id:'ex',t:'Do your exercises',u:'https://www.youtube.com/watch?v=CJ7S1YARjHM',d:null,c:0},
-  {id:'math',t:'Do your math',u:'https://www.khanacademy.org/',d:null,c:3}
+  {id:'bed',t:'Make bed',u:'',d:null,c:2},
+  {id:'ex',t:'Do exercises',u:'https://www.youtube.com/watch?v=CJ7S1YARjHM',d:null,c:0},
+  {id:'math',t:'Do math',u:'https://www.khanacademy.org/',d:null,c:3}
 ];
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.items))S={v:1,items:defaults(),days:[1,2,3,4,5],done:{},ask:null,setup:false,auto:true,sc:'Homework Done',fired:''};
-S.hist=S.hist||{};S.off=S.off||{};
+S.hist=S.hist||{};
+{const RN={'Make your bed':'Make bed','Do your exercises':'Do exercises','Do your math':'Do math'};S.items.forEach(i=>{if(RN[i.t])i.t=RN[i.t]})}S.off=S.off||{};
 if(!S.since){const ks=Object.keys(S.done||{}).sort();const t=new Date();S.since=ks[0]||(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'))}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -420,29 +421,43 @@ $('h-day').addEventListener('click',e=>{if(!e.target.closest('#h-off'))return;if
 $('h-close').addEventListener('click',()=>$('hist').close());
 let wallFirst=true;
 const isoWeek=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-((d.getDay()+6)%7));const y1=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-y1)/864e5-3+((y1.getDay()+6)%7))/7)};
-const PHR=['Make your month look like this','Hexagonify your homework','Every done day lays a tile','Grout expectations','Tile by tile, day by day','Make it happen, one hex at a time'];
+const PHR=['Make your month look like this','Little wins add up','Homework first. Then the fun.','Future you says thanks','Hexagonify your homework','Small steps, big year','Every day done moves you forward','Make it happen, one hex at a time'];
 const started=()=>Object.values(S.hist).some(h=>h&&h.d>0)||Object.values(S.done).some(a=>a&&a.length);
 const demo={on:false,t:null,phase:'',pat:null,i:0};let wallGeo=null;
-function newPat(){const n=wallGeo.cols*wallGeo.rows.length;return Array.from({length:n},()=>{const r=Math.random();return r<.09?0:r<.24?1:3})}
+function newPat(){
+  const {cols,rows,fut}=wallGeo,n=rows.length,pd=.6+Math.random()*.32,rough=new Set(),run=2+Math.floor(Math.random()*5);
+  for(let c=0;c<cols;c++)if(Math.random()<.07){rough.add(c);if(Math.random()<.6)rough.add(c+1)}
+  const lazy=Math.floor(Math.random()*n),out=[];
+  for(let c=0;c<cols;c++)for(let ri=0;ri<n;ri++){
+    const i=c*n+ri;if(fut[i]){out.push(-1);continue}
+    let p=pd-(rough.has(c)?.4:0)-(ri===lazy?.12:0);if(c>=cols-run-1)p=.97;
+    const r=Math.random();out.push(r<p?3:r<p+.16?1:0);
+  }
+  return out;
+}
 function demoPaint(){
   const L=document.getElementById('dlayer');if(!L)return;L.setAttribute('class',demo.phase);
   if(!demo.pat){L.innerHTML='';return}
   const {cols,rows,C,R,T}=wallGeo;if(demo.pat.length!==cols*rows.length)demo.pat=newPat();
+  const sc=$('wsc'),v0=Math.max(0,Math.floor(sc.scrollLeft/C)),vis=Math.ceil(sc.clientWidth/C)+1;
   let h='';
-  for(let c=0;c<cols;c++)rows.forEach((dw,ri)=>{const cx=c*C+C/2,cy=T+ri*C+C/2;h+=`<g class="dt" style="--d:${c*40+ri*35}ms;--e:${c*12}ms">${cellG(cx,cy,R,demo.pat[c*rows.length+ri],ROWC[dw],false,true)}</g>`});
+  for(let c=0;c<cols;c++)rows.forEach((dw,ri)=>{
+    const lv=demo.pat[c*rows.length+ri];if(lv<0)return;
+    const cx=c*C+C/2,cy=T+ri*C+C/2,rel=Math.min(Math.max(c-v0,0),vis),col=ROWC[dw];
+    const depth=lv===3?`<polygon points="${hexPts(cx,cy+R*.3,R)}" fill="${col}"/><polygon points="${hexPts(cx,cy+R*.3,R)}" fill="rgba(10,4,40,.5)"/>`:'';
+    h+=`<g class="dt" style="--d:${rel*38+ri*45}ms;--e:${rel*10}ms">${depth}${cellG(cx,cy,R,lv,col,false,true)}</g>`;
+  });
   L.innerHTML=h;
 }
 function demoCycle(){
   if(!demo.on)return;
   demo.pat=newPat();demo.phase='in';demoPaint();
-  const n=wallGeo.cols,tx=$('dtext');
+  const tx=$('dtext'),vis=Math.ceil($('wsc').clientWidth/wallGeo.C)+1;
+  tx.textContent=PHR[demo.i++%PHR.length];tx.classList.add('show');
   demo.t=setTimeout(()=>{
-    tx.textContent=PHR[demo.i++%PHR.length];tx.classList.add('show');
-    demo.t=setTimeout(()=>{
-      demo.phase='out';const L=document.getElementById('dlayer');if(L)L.setAttribute('class','out');tx.classList.remove('show');
-      demo.t=setTimeout(()=>{demo.phase='';demo.pat=null;demoPaint();demo.t=setTimeout(demoCycle,4500)},n*12+700);
-    },3400);
-  },n*40+5*35+450);
+    demo.phase='out';const L=document.getElementById('dlayer');if(L)L.setAttribute('class','out');tx.classList.remove('show');
+    demo.t=setTimeout(()=>{demo.phase='';demo.pat=null;demoPaint();demo.t=setTimeout(demoCycle,4000)},vis*10+700);
+  },vis*38+5*45+600+3400);
 }
 function drawWall(){
   const t=new Date(),today=dkey(t);
@@ -450,14 +465,15 @@ function drawWall(){
   const LW=16,box=$('wall').clientWidth-26-LW,C=box>600?24:20,R=C*.44,T=15;
   const end=new Date(t);end.setHours(12);end.setDate(end.getDate()+(6-((end.getDay()+6)%7)));
   const need=Math.max(4,Math.floor(box/C));
-  let start=new Date(S.since+'T12:00:00');const min=new Date(end);min.setDate(end.getDate()-7*need+1);if(start>min)start=min;
+  const dm=!started();
+  let start=new Date(S.since+'T12:00:00');const min=new Date(end);min.setDate(end.getDate()-7*(dm?Math.max(need,40):need)+1);if(start>min)start=min;
   start.setDate(start.getDate()-((start.getDay()+6)%7));
-  let s='',col=0;
+  let s='',col=0;const fut=[];
   for(const w=new Date(start);w<=end;w.setDate(w.getDate()+7),col++){
     const wk=isoWeek(w);
     if(wk%5===0)s+=`<text x="${col*C+C/2}" y="10" text-anchor="middle">${wk}</text>`;
     rows.forEach((dw,ri)=>{
-      const d=new Date(w);d.setDate(w.getDate()+((dw+6)%7));const k=dkey(d),cx=col*C+C/2,cy=T+ri*C+C/2,st=status(k,dw);
+      const d=new Date(w);d.setDate(w.getDate()+((dw+6)%7));const k=dkey(d),cx=col*C+C/2,cy=T+ri*C+C/2,st=status(k,dw);fut.push(k>today);
       let g;
       if(st==='off')g=`<polygon points="${hexPts(cx,cy,R*.32)}" fill="rgba(255,255,255,.28)"/>`;
       else if(st==='fut')g=`<polygon points="${hexPts(cx,cy,R-.5)}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.2"/>`;
@@ -466,7 +482,7 @@ function drawWall(){
     });
   }
   const W=col*C,H=T+rows.length*C,g=$('mgrid');
-  wallGeo={cols:col,rows,C,R,T};
+  wallGeo={cols:col,rows,C,R,T,fut};
   g.setAttribute('width',W);g.setAttribute('height',H);g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.innerHTML=s+'<g id="dlayer"></g>';
   const want=!started();
   if(want&&!demo.on){demo.on=true;$('dtext').hidden=false;demo.t=setTimeout(demoCycle,600)}
