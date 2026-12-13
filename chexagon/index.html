@@ -276,17 +276,14 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
       <h3>2. Make the "check" shortcut</h3>
       <p class="note" style="margin:0">Name it <code>Homework Check</code> and add:</p>
       <ol class="steps">
-        <li><b>Format Date</b> (Current Date, Custom <code>EEE</code>). <b>If</b> it is <code>Sat</code> or <code>Sun</code>: <b>Stop This Shortcut</b></li>
-        <li><b>Get File</b> <code>chexagon-plan.txt</code> from the Shortcuts folder (Error If Not Found off), then <b>Split Text</b> by Custom <code>,</code> and call it <i>Plan</i></li>
-        <li><b>Format Date</b> Custom <code>yyyyMMdd</code>, call it <i>Today</i>. <b>Format Date</b> Custom <code>H</code>, then <b>Calculate</b> + 1, call it <i>Slot</i></li>
-        <li><b>Text</b> <code>1</code>, set variable <i>Code</i> (no plan means pop up)</li>
-        <li><b>If</b> Today is item 1 of Plan: take item 2, <b>Split Text</b> by Every Character, <b>Get Item</b> at index Slot, set <i>Code</i>. <b>Otherwise</b>, if Today is less than item 3: <b>Stop</b>. <b>Otherwise</b>, if Today is item 3: same with item 4</li>
-        <li><b>If</b> Code is <code>0</code>: <b>Stop This Shortcut</b></li>
-        <li><b>Get File</b> <code>last-pop.txt</code> (Error If Not Found off), <b>Get Time Between Dates</b> it and Current Date in Minutes, call it <i>Since</i></li>
-        <li><b>If</b> Code is <code>2</code> (often): <b>Get File</b> <code>pop-count.txt</code>, <b>Get Numbers</b>, <b>Calculate</b> + 1, call it <i>Count</i>. <b>If</b> Count is less than 3 <b>and</b> Since is less than 60: <b>Save File</b> Count to <code>pop-count.txt</code>, then <b>Stop</b></li>
-        <li><b>Otherwise</b>: <b>Dictionary</b> <code>1:0, 3:720, 4:1440, 5:60, 6:10</code>, <b>Get Value</b> for Code. <b>If</b> Since is less than it: <b>Stop</b></li>
-        <li><b>Get File</b> <code>pops-today.txt</code> (Error off), <b>Split Text</b> by <code>,</code>. If item 1 is Today, <i>Popped</i> = item 2, otherwise 0. <b>Dictionary</b> <code>4:1, 5:3, 6:10</code>, <b>Get Value</b> for Code; if there is one and Popped is at least it: <b>Stop</b></li>
-        <li><b>Save File</b> <code>0</code> to <code>pop-count.txt</code>, Current Date to <code>last-pop.txt</code>, and <i>Today</i>,<i>Popped + 1</i> to <code>pops-today.txt</code>, Overwrite on</li>
+        <li><b>Text</b> with <b>Current Date</b>, formatted Custom <code>EEE</code>. <b>If</b> Text begins with <code>S</code>: <b>Stop This Shortcut</b></li>
+        <li><b>Get File from Folder</b>: Shortcuts, <code>chexagon-plan.txt</code>, Error If Not Found off. Then <b>Get Dictionary from Input</b></li>
+        <li><b>Text</b> with Current Date formatted Custom <code>yyyyMMdd-H</code>. <b>Get Dictionary Value</b> for that Text. <b>Set Variable</b> <i>Gap</i></li>
+        <li><b>If</b> Gap does not have any value: <b>Text</b> with Current Date formatted Custom <code>H</code>, <b>Get Dictionary Value</b> for it, <b>Set Variable</b> <i>Gap</i></li>
+        <li><b>If</b> Gap does not have any value: <b>Text</b> <code>0</code>, <b>Set Variable</b> <i>Gap</i></li>
+        <li><b>If</b> Gap is <code>q</code>: <b>Stop This Shortcut</b></li>
+        <li><b>Get File from Folder</b>: Shortcuts, <code>last-pop.txt</code>, Error off. <b>If</b> File has any value: <b>Get Time Between Dates</b> (File and Current Date, Minutes); <b>If</b> it is less than Gap: <b>Stop This Shortcut</b></li>
+        <li><b>Text</b> with Current Date formatted ISO 8601, then <b>Save File</b> to Shortcuts as <code>last-pop.txt</code> (Ask off, Overwrite on)</li>
         <li><b>Open URLs</b> with this page's address</li>
       </ol>
       <div><button class="btn y" id="g-copy" type="button">Copy this page's address</button></div>
@@ -343,8 +340,8 @@ const defaults=()=>[
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.items))S={v:1,items:defaults(),days:[1,2,3,4,5],done:{},ask:null,setup:false,auto:true,sc:'Homework Done',fired:''};
-S.hist=S.hist||{};if(S.popV!==3){S.autop=S.pop==null||S.pop===1;S.manual={0:0,2:1,3:2,4:3}[S.pop]??0;S.popSaved=null;S.popV=3}
-if(S.popV!==4){S.manual=[4,3,1,0][S.manual??0]??3;S.popSaved=null;S.popV=4}
+S.hist=S.hist||{};if((S.popV||0)<3){S.autop=S.pop==null||S.pop===1;S.manual={0:0,2:1,3:2,4:3}[S.pop]??0;S.popSaved=null;S.popV=3}
+if((S.popV||0)<4){S.manual=[4,3,1,0][S.manual??0]??3;S.popSaved=null;S.popV=4}
 if(!S.sched)S.sched='school';
 {const RN={'Make your bed':'Make bed','Do your exercises':'Do exercises','Do your math':'Do math'};S.items.forEach(i=>{if(RN[i.t])i.t=RN[i.t]})}S.off=S.off||{};
 if(!S.since){const ks=Object.keys(S.done||{}).sort();const t=new Date();S.since=ks[0]||(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'))}
@@ -580,11 +577,25 @@ function plan(m,streakN){
   return H(h=>h<st?'0':h<st+2?'3':h<st+4?'2':'1');
 }
 function payload(){
-  const c=context(),h=S.hist[c.key],done=c.school&&h&&h.n&&h.d===h.n,m=effMode(),st=streak();
-  const today=c.key.replace(/-/g,''),N=nextSchool().replace(/-/g,'');
-  const PDy=done||!c.school?'0'.repeat(24):plan(m,st);
-  const PN=plan(m,done?st:0);
-  return [today,PDy,N,PN].join(',');
+  /* A lookup table for the Homework Check shortcut.
+     Keys: "yyyyMMdd-H" for one hour of one day, or "H" for that hour on any day.
+     Values: "q" = no pop-up, or the minimum minutes since the last pop-up (0 = every time).
+     A missing key means pop up every time (day one, or after a missed day). */
+  const c=context(),h=S.hist[c.key],done=c.school&&h&&h.n&&h.d===h.n,m=effMode(),st=streak(),T={};
+  const ymd=d=>dkey(d).replace(/-/g,''),AM={'0':'q','1':'0','2':'20','3':'720'};
+  const day=(d,f)=>{for(let x=0;x<24;x++)T[ymd(d)+'-'+x]=f(x)};
+  const now=new Date(),schoolDay=d=>S.days.includes(d.getDay())&&!S.off[dkey(d)]&&!holiday(d);
+  if(m==='auto'){
+    if(!c.school||done)day(now,()=>'q');else{const p=plan(m,st);day(now,x=>AM[p[x]])}
+    const N=nextSchool(),d=new Date(now);
+    for(let i=0;i<20;i++){d.setDate(d.getDate()+1);const k=dkey(d);if(k===N){const p=plan(m,done?st:0);day(d,x=>AM[p[x]]);break}day(d,()=>'q')}
+  }else{
+    const s0=startHour();
+    for(let x=0;x<24;x++)T[String(x)]=x<s0||m===0?'q':m===1?'1200':m===2?([s0,s0+2,s0+4].includes(x)?'60':'q'):m===3?(x<s0+5?'30':'q'):'0';
+    if(!c.school||done)day(now,()=>'q');
+    const d=new Date(now);for(let i=0;i<60;i++){d.setDate(d.getDate()+1);if(S.days.includes(d.getDay())&&!schoolDay(d))day(d,()=>'q')}
+  }
+  return JSON.stringify(T);
 }
 function writePlan(){S.lastPlan=payload();save();const back=location.href.split('#')[0].split('?')[0];location.href='shortcuts://x-callback-url/run-shortcut?name='+encodeURIComponent(S.sc||'Homework Done')+'&input=text&text='+encodeURIComponent(S.lastPlan)+(standalone()?'':'&x-success='+encodeURIComponent(back))}
 function toggle(id){
@@ -775,7 +786,7 @@ render();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 setInterval(render,60000);
 /* updates: check GitHub for a newer version whenever the app comes to the front */
-const APP_V=34;
+const APP_V=35;
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
 let lastCheck=0,newV=0;
