@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chexagon</title>
+<meta name="claude:search" content="Chexagon is a homework-first daily checklist made to live on an iPad home screen. A child checks off hexagon tiles for school-day tasks like making the bed, exercising and math, opens linked videos or apps from each task, adds or swipes away items, gets a free-to-play screen once everything is done, and sees a contribution-style grid of past school days with streaks, also shown as a tile wall across the top of the main screen. It looks like a bright tiled wall of flamingo, tangerine, butter, pool and cobalt hexagons.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chexagon">
+<meta name="theme-color" content="#2D46E6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#2D46E6;--row:#fff;--ink:#2A1548;--soft:#6B5A8C;--on:#fff;--grout:#22126b;--line:#E7E0F5;--now:#2D46E6;--fl:#FF5FA8;--ta:#FF8A1F;--bu:#FFD43B;--po:#1FC6D6;--co:#2D46E6;--li:#B49BFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#140F38;--row:#251D57;--ink:#fff;--soft:#C9BEEA;--grout:#0B0826;--line:#3A2F75;--now:#FFD43B}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#140F38;--row:#251D57;--ink:#fff;--soft:#C9BEEA;--grout:#0B0826;--line:#3A2F75;--now:#FFD43B}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--bu);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wall{position:relative;border-radius:28px;background:#22126b;cursor:pointer;overflow:hidden}
+.wsc{overflow-x:auto;padding:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wsc::-webkit-scrollbar{display:none}
+#mgrid{display:block}
+#intro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;pointer-events:none}
+#intro[hidden]{display:none}
+#intro .plate{background:#22126b;color:#fff;border-radius:20px;padding:10px 18px 10px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 0 0 6px #22126b,0 12px 36px rgba(0,0,0,.5);max-width:92%}
+#intro svg{width:clamp(44px,7vw,58px);height:auto;flex:none}
+#intro b{display:block;font:600 clamp(21px,3.6vw,30px)/1.05 Fredoka,ui-rounded,sans-serif}
+#intro span{display:block;margin-top:3px;font-weight:700;color:#FFD43B;font-size:14px;line-height:1.25}
+@media(max-width:520px){#intro span{display:none}}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;color:var(--on);margin:20px 4px 14px;flex-wrap:wrap}
+header h1{font-size:clamp(34px,6vw,50px)}
+#sub{font-weight:700;opacity:.92;margin-top:6px}
+#count{font:600 clamp(26px,5vw,38px)/1 Fredoka,ui-rounded,sans-serif;color:var(--bu)}
+#banner{background:var(--bu);color:#2A1548;border-radius:18px;padding:12px 16px;font-weight:800;margin:0 0 12px}
+#banner:empty{display:none}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{position:relative;border-radius:20px;overflow:hidden;background:var(--fl)}
+.acts{position:absolute;inset:0 0 0 auto;display:flex}
+.acts button{border:0;width:80px;font-weight:800;color:#fff}
+.acts .e{background:var(--co)}
+.acts .d{background:#E0287A}
+.face{position:relative;display:flex;align-items:center;gap:14px;background:var(--row);padding:12px 14px;min-height:74px;touch-action:pan-y;transition:transform .22s ease;user-select:none;-webkit-user-select:none}
+.hx{flex:none;width:50px;height:50px;border:0;background:none;padding:0}
+.hx svg{width:100%;height:100%;display:block}
+.t{flex:1;font-weight:800;font-size:19px;line-height:1.25}
+li.done .t{text-decoration:line-through;text-decoration-thickness:3px;opacity:.55}
+.days{display:block;font-size:13px;font-weight:700;color:var(--soft);text-decoration:none}
+.go{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 18px;border-radius:999px;font-weight:800;text-decoration:none;color:#2A1548}
+.go svg{width:14px;height:14px}
+li.done .go{opacity:.6}
+.off .hx{opacity:.45}
+.add{width:100%;display:flex;align-items:center;gap:14px;min-height:74px;padding:12px 14px;border-radius:20px;border:3px dashed rgba(255,255,255,.6);background:transparent;color:var(--on);font-weight:800;font-size:19px;text-align:left}
+.add .hx{display:grid;place-items:center}
+#hint{color:var(--on);opacity:.85;font-size:14px;text-align:center;margin:14px 0 0}
+#free{display:none;background:var(--row);border-radius:24px;padding:22px;text-align:center;margin-bottom:12px}
+#free h2{font-size:clamp(30px,5vw,42px);color:var(--fl)}
+#free p{margin:8px 0 0}
+body.alldone #free{display:block}
+#offbtn{margin-top:14px}
+.btn{border:0;min-height:48px;padding:0 20px;border-radius:999px;font-weight:800;background:var(--fl);color:#fff}
+.btn.alt{background:var(--line);color:var(--ink)}
+.btn.y{background:var(--bu);color:#2A1548}
+footer{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+footer .btn{background:rgba(255,255,255,.16);color:var(--on)}
+dialog{border:0;border-radius:26px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);background:var(--row);color:var(--ink);box-shadow:0 20px 60px rgba(10,5,40,.5)}
+dialog::backdrop{background:rgba(20,10,60,.55)}
+dialog form,dialog>div{padding:22px;display:grid;gap:14px}
+dialog h2{font-size:30px}
+label{display:grid;gap:6px;font-weight:800}
+label small,.note{font-weight:600;color:var(--soft);font-size:14px}
+input[type=text],input[type=url]{width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:transparent;padding:10px 14px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:52px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;font-weight:800}
+.chips button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:46px;height:46px;border:0;padding:0;background:none}
+.sw button svg{width:100%;height:100%}
+.sw button[aria-pressed=true] svg polygon{stroke:var(--ink);stroke-width:7}
+.row2{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.row2 .grow{margin-right:auto}
+.tog{display:flex;align-items:center;gap:12px;font-weight:700}
+.tog input{width:26px;height:26px;accent-color:var(--fl)}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:8px}
+ol.steps li{background:none;overflow:visible;border-radius:0}
+.step{border-top:2px solid var(--line);padding-top:14px;display:grid;gap:8px}
+.step h3{font-size:21px}
+code{background:var(--line);border-radius:6px;padding:1px 6px;font-size:15px;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2A1548;color:#fff;border-radius:999px;padding:8px 8px 8px 20px;display:none;align-items:center;gap:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#toast.show{display:flex}
+#toast button{border:0;background:var(--bu);color:#2A1548;border-radius:999px;min-height:40px;padding:0 16px;font-weight:800}
+dialog#hist{width:min(760px,calc(100vw - 24px))}
+:root{--l0:#E2D9F1;--l1:#FFD3E7;--l2:#FF9CCB;--l3:#FF5FA8;--lf:#DCD3EE;--lo:#D9D0EA}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--l0:#3D3388;--l1:#6E2C66;--l2:#B5418A;--lf:#3A2F75;--lo:#3A2F75}}
+:root[data-theme=dark]{--l0:#3D3388;--l1:#6E2C66;--l2:#B5418A;--lf:#3A2F75;--lo:#3A2F75}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+.stat{background:var(--line);border-radius:18px;padding:12px 14px}
+.stat b{display:block;font:600 34px/1.05 Fredoka,ui-rounded,sans-serif}
+.stat span{font-size:14px;font-weight:700;color:var(--soft)}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gwrap{display:flex;border:2px solid var(--line);border-radius:20px;padding:14px 12px 10px 10px}
+.gsc{overflow-x:auto;flex:1;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#h-days{flex:none;display:block}
+#h-days text{font:700 12px Nunito,ui-rounded,sans-serif;fill:var(--soft)}
+#h-grid{display:block}
+#h-grid text{font:700 12px Nunito,ui-rounded,sans-serif;fill:var(--soft)}
+#h-grid .c{cursor:pointer}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:13px;font-weight:700;color:var(--soft)}
+.key span{display:inline-flex;align-items:center;gap:5px}
+.key svg{width:20px;height:20px}
+#h-day{background:var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:6px}
+#h-day h3{font-size:21px}
+#h-day .it{display:flex;align-items:center;gap:10px;font-weight:700}
+#h-day .it svg{width:26px;height:26px;flex:none}
+#h-day .it.no{opacity:.7}
+
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.popped{animation:pop .5s ease;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.face{transition:none}.popped{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="wall" id="wall" role="button" tabindex="0" aria-label="Open history">
+    <div class="wsc" id="wsc"><svg id="mgrid" aria-hidden="true"></svg></div>
+    <div id="intro"><div class="plate"><svg viewBox="0 0 100 100" aria-hidden="true" id="ilogo"></svg><div><b>Hexagonify your homework</b><span>Every finished day lays a tile. Check one off to start your wall.</span></div></div></div>
+  </div>
+  <header>
+    <div><h1 id="title">Homework first</h1><div id="sub"></div></div>
+    <div id="count"></div>
+  </header>
+  <div id="free">
+    <h2>All done. Go play!</h2>
+    <p>Nothing will pop up again until the next school day.</p>
+    <button class="btn y" id="offbtn" type="button" hidden>Turn off today's pop-ups</button>
+  </div>
+  <div id="banner"></div>
+  <ul id="list"></ul>
+  <div style="margin-top:10px"><button class="add" id="add" type="button"><span class="hx"></span>Add something</button></div>
+  <p id="hint">Tap a tile to check it off. Swipe a task left to edit or delete it.</p>
+  <footer>
+    <button class="btn" id="histbtn" type="button">History</button>
+    <button class="btn" id="setbtn" type="button">Settings and pop-ups</button>
+  </footer>
+</main>
+
+<dialog id="ed">
+  <form id="edf">
+    <h2 id="edh">New task</h2>
+    <label>What to do<input type="text" id="f-name" maxlength="60" placeholder="Read for 20 minutes" required></label>
+    <label>Launcher link <small>Optional. A web address or app link that the Start button opens.</small><input type="url" id="f-link" placeholder="https://"></label>
+    <div><label style="margin-bottom:6px">Which days</label><div class="chips" id="f-days"></div></div>
+    <div><label style="margin-bottom:6px">Tile colour</label><div class="sw" id="f-col"></div></div>
+    <div class="row2">
+      <button class="btn alt grow" id="f-del" type="button">Delete</button>
+      <button class="btn alt" id="f-cancel" type="button">Cancel</button>
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ask">
+  <div>
+    <h2>Homework first?</h2>
+    <p style="margin:0">Chexagon can pop up on school days until today's list is done. Once every tile is checked it leaves you alone until the next school day.</p>
+    <p class="note" style="margin:0">Saying yes walks you through a two-minute setup in the Shortcuts app. iPadOS will ask you to allow it there.</p>
+    <div class="row2">
+      <button class="btn alt" id="ask-no" type="button">Not now</button>
+      <button class="btn" id="ask-yes" type="button">Yes, set it up</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="set">
+  <div>
+    <h2>Settings</h2>
+    <div><label style="margin-bottom:6px">School days</label><div class="chips" id="s-days"></div><p class="note" style="margin:6px 0 0">The list shows on these days. Each task can also be set to only some of them.</p></div>
+    <label>Name of your "done" shortcut<input type="text" id="s-sc" maxlength="60"></label>
+    <div><label class="tog"><input type="checkbox" id="s-hol"> Skip major holidays</label><p class="note" style="margin:4px 0 0">New Year's Day, Memorial Day, Fourth of July, Labor Day, Thanksgiving and the day after, Christmas Eve, Christmas Day, New Year's Eve. Other days off can be marked in History.</p></div>
+    <label class="tog"><input type="checkbox" id="s-auto"> Turn off pop-ups automatically when the list is done</label>
+    <p class="note" id="s-status" style="margin:0"></p>
+    <div class="row2">
+      <button class="btn alt grow" id="s-reset" type="button">Reset list to defaults</button>
+      <button class="btn y" id="s-guide" type="button">Pop-up setup</button>
+      <button class="btn" id="s-close" type="button">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="guide">
+  <div>
+    <h2>Set up pop-ups</h2>
+    <p class="note" style="margin:0" id="g-home"></p>
+    <div class="step">
+      <h3>1. Make the "done" shortcut</h3>
+      <p class="note" style="margin:0">In the Shortcuts app, tap +, name it <code id="g-name">Homework Done</code>, then add:</p>
+      <ol class="steps">
+        <li><b>Current Date</b>, then <b>Format Date</b> with Custom format <code>yyyy-MM-dd</code></li>
+        <li><b>Save File</b> to the Shortcuts folder. Turn off Ask Where to Save, set Subpath to <code>homework-done.txt</code>, turn on Overwrite If File Exists</li>
+      </ol>
+      <div><button class="btn y" id="g-test" type="button">Test it now</button></div>
+      <p class="note" style="margin:0">The first run asks permission to save. Choose Always Allow.</p>
+    </div>
+    <div class="step">
+      <h3>2. Make the "check" shortcut</h3>
+      <p class="note" style="margin:0">Name it <code>Homework Check</code> and add:</p>
+      <ol class="steps">
+        <li><b>Get File</b> from the Shortcuts folder, path <code>homework-done.txt</code>, Error If Not Found off</li>
+        <li><b>Current Date</b>, then <b>Format Date</b> Custom <code>yyyy-MM-dd</code></li>
+        <li><b>If</b> File is Formatted Date: <b>Stop This Shortcut</b></li>
+        <li><b>Format Date</b> Custom <code>EEE</code>. <b>If</b> it is <code>Sat</code> or <code>Sun</code>: <b>Stop This Shortcut</b></li>
+        <li><b>Open URLs</b> with this page's address</li>
+      </ol>
+      <div><button class="btn y" id="g-copy" type="button">Copy this page's address</button></div>
+    </div>
+    <div class="step">
+      <h3>3. Make it pop up</h3>
+      <p class="note" style="margin:0">Shortcuts, then Automation, then New Automation. Set each to Run Immediately and run <code>Homework Check</code>.</p>
+      <ol class="steps">
+        <li><b>Time of Day</b>, Weekly, Monday to Friday (for example 3:30 PM). Add a few times for repeat reminders.</li>
+        <li><b>App</b>, Is Opened, choose the "other stuff" apps: games, streaming. Leave out YouTube and Khan Academy, or the Start buttons will bounce back here.</li>
+      </ol>
+    </div>
+    <label class="tog"><input type="checkbox" id="g-done"> Pop-ups are set up on this device</label>
+    <p class="note" style="margin:0">If the pop-up opens Safari showing the starter list instead of your list, add the page to the Home Screen again with Open as Web App turned off, so both share one list.</p>
+    <div class="row2"><button class="btn" id="g-close" type="button">Done</button></div>
+  </div>
+</dialog>
+
+<dialog id="hist">
+  <div>
+    <div class="mnav"><h2>History</h2><button class="btn" id="h-close" type="button">Done</button></div>
+    <div class="stats">
+      <div class="stat"><b id="h-streak" style="color:var(--fl)">0</b><span>days in a row</span></div>
+      <div class="stat"><b id="h-best">0</b><span>best streak</span></div>
+      <div class="stat"><b id="h-total">0</b><span>days all done</span></div>
+      <div class="stat"><b id="h-month">0%</b><span id="h-mlab">this month</span></div>
+    </div>
+    <div class="gwrap"><svg id="h-days" aria-hidden="true"></svg><div class="gsc" id="h-wrap"><svg id="h-grid" aria-label="School days by week"></svg></div></div>
+    <div class="key" id="h-key"></div>
+    <div id="h-day"></div>
+  </div>
+</dialog>
+
+<div id="toast" role="status"><span id="toast-t"></span><button id="undo" type="button">Undo</button></div>
+
+<script>
+{
+const KEY='chexagon.v1';
+const PAL=[['Flamingo','#FF5FA8'],['Tangerine','#FF8A1F'],['Butter','#FFD43B'],['Pool','#1FC6D6'],['Cobalt','#2D46E6'],['Lilac','#B49BFF']];
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const defaults=()=>[
+  {id:'bed',t:'Make your bed',u:'',d:null,c:2},
+  {id:'ex',t:'Do your exercises',u:'https://www.youtube.com/watch?v=CJ7S1YARjHM',d:null,c:0},
+  {id:'math',t:'Do your math',u:'https://www.khanacademy.org/',d:null,c:3}
+];
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.items))S={v:1,items:defaults(),days:[1,2,3,4,5],done:{},ask:null,setup:false,auto:true,sc:'Homework Done',fired:''};
+S.hist=S.hist||{};S.off=S.off||{};
+if(!S.since){const ks=Object.keys(S.done||{}).sort();const t=new Date();S.since=ks[0]||(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'))}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hexPts=(cx,cy,r)=>[0,1,2,3,4,5].map(k=>{const a=Math.PI/180*(60*k-90);return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}).join(' ');
+const tick=(cx,cy,r,col)=>`<path d="M${cx-r*.4} ${cy+r*.02}L${cx-r*.1} ${cy+r*.32}L${cx+r*.42} ${cy-r*.3}" fill="none" stroke="${col}" stroke-width="${r*.17}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const hexSvg=(col,on)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${hexPts(50,50,46)}" fill="${on?col:'none'}" stroke="${col}" stroke-width="8" stroke-linejoin="round"/>${on?tick(50,52,46,'#fff'):''}</svg>`;
+const arrow='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5 11 7l-8 5.5z" fill="currentColor"/></svg>';
+
+function holiday(d){
+  if(S.hol===false)return '';
+  const m=d.getMonth(),dd=d.getDate(),w=d.getDay();
+  if(m===0&&dd===1)return "New Year's Day";
+  if(m===4&&w===1&&dd>24)return 'Memorial Day';
+  if(m===6&&dd===4)return 'Fourth of July';
+  if(m===8&&w===1&&dd<=7)return 'Labor Day';
+  if(m===10&&w===4&&dd>=22&&dd<=28)return 'Thanksgiving';
+  if(m===10&&w===5&&dd>=23&&dd<=29)return 'Day after Thanksgiving';
+  if(m===11&&dd===24)return 'Christmas Eve';
+  if(m===11&&dd===25)return 'Christmas Day';
+  if(m===11&&dd===31)return "New Year's Eve";
+  return '';
+}
+const daysFor=it=>(it.d&&it.d.length?it.d:S.days).filter(x=>S.days.includes(x));
+function context(){
+  const now=new Date(),dow=now.getDay(),school=S.days.includes(dow)&&!S.off[dkey(now)]&&!holiday(now);
+  let show=now,sdow=dow;
+  if(!school&&S.days.length){for(let i=1;i<8;i++){const n=new Date(now);n.setDate(now.getDate()+i);if(S.days.includes(n.getDay())&&!S.off[dkey(n)]&&!holiday(n)){show=n;sdow=n.getDay();break}}}
+  const items=S.items.filter(it=>daysFor(it).includes(sdow));
+  const key=dkey(now);
+  const done=new Set(school?(S.done[key]||[]):[]);
+  return {now,dow,school,sdow,items,key,done};
+}
+
+let popId=null;
+function render(){
+  const c=context(),n=c.items.length,d=c.items.filter(i=>c.done.has(i.id)).length;
+  const all=c.school&&n>0&&d===n;
+  document.body.classList.toggle('alldone',all);
+  $('title').textContent=c.school?(all?'Free to play':'Homework first'):'Free day';
+  const offToday=S.off[c.key];
+  $('sub').textContent=c.school?DL[c.dow]+(all?', everything is done':', do these before anything else'):DL[c.dow]+(holiday(c.now)?', '+holiday(c.now):offToday?', day off':', no list today');
+  $('count').textContent=c.school&&n?d+' of '+n:'';
+  $('banner').textContent=c.school?'':(S.days.length?'Here is the list for '+DL[c.sdow]+'. You can change it now.':'No school days are set. Pick some in Settings.');
+  $('offbtn').hidden=!(all&&S.setup);
+  document.body.classList.toggle('off',!c.school);
+  $('list').innerHTML=c.items.map(it=>{
+    const col=PAL[it.c%PAL.length][1],on=c.done.has(it.id);
+    const dd=it.d&&it.d.length&&it.d.length<S.days.length?'<span class="days">'+it.d.slice().sort().map(x=>DN[x]).join(' ')+'</span>':'';
+    const go=it.u?`<a class="go" href="${esc(it.u)}" target="_blank" rel="noopener" style="background:${col}">Start ${arrow}</a>`:'';
+    return `<li data-id="${esc(it.id)}" class="${on?'done':''} ${c.school?'':'off'}"><div class="acts"><button class="e" data-act="edit" type="button">Edit</button><button class="d" data-act="del" type="button">Delete</button></div><div class="face"><button class="hx" data-act="check" type="button" aria-pressed="${on}" aria-label="${esc(it.t)}">${hexSvg(col,on)}</button><span class="t">${esc(it.t)}${dd}</span>${go}</div></li>`;
+  }).join('');
+  $('add').querySelector('.hx').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${hexPts(50,50,46)}" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="14 10" stroke-linejoin="round"/><path d="M50 30v40M30 50h40" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg>`;
+  if(c.school){const h={n:n,d:d,it:c.items.map(i=>[i.t,i.c,c.done.has(i.id)?1:0])};if(JSON.stringify(S.hist[c.key])!==JSON.stringify(h)){S.hist[c.key]=h;save()}}
+  drawWall();popId=null;
+  const st=streak();$('histbtn').textContent=st?'History · '+st+(st===1?' day':' days')+' in a row':'History';
+}
+
+/* history */
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function status(key,dow){
+  const today=dkey(new Date());
+  if(!S.days.includes(dow)||key<S.since||S.off[key]||holiday(new Date(key+'T12:00:00')))return 'off';
+  if(key>today)return 'fut';
+  const h=S.hist[key];
+  if(h&&h.n===0)return 'off';
+  if(h&&h.d===h.n)return 'done';
+  if(key===today)return 'today';
+  if(h&&h.d>0)return 'part';
+  return 'miss';
+}
+function streak(){
+  let n=0;const d=new Date();
+  if(status(dkey(d),d.getDay())!=='done')d.setDate(d.getDate()-1);
+  for(let i=0;i<800;i++){const k=dkey(d);if(k<S.since)break;const s2=status(k,d.getDay());if(s2==='done')n++;else if(s2!=='off')break;d.setDate(d.getDate()-1)}
+  return n;
+}
+function level(k,st){const h=S.hist[k];if(st==='done')return 3;if(!h||!h.d||!h.n)return 0;return h.d/h.n<.5?1:2}
+const ROWC={0:'#2D46E6',1:'#FF5FA8',2:'#1FC6D6',3:'#FF8A1F',4:'#B49BFF',5:'#FFD43B',6:'#2D46E6'};
+function cellG(cx,cy,R,lv,col,isToday,mini){
+  const P=r=>hexPts(cx,cy,r);
+  if(lv===3)return `<polygon points="${P(R)}" fill="${col}"/>`;
+  const ring=isToday?`<polygon points="${P(R+(mini?R*.08:1))}" fill="none" stroke="${mini?'#fff':'var(--now)'}" stroke-width="${mini?R*.2:3}" stroke-linejoin="round"/>`:'';
+  if(lv>0)return `<polygon points="${P(R-(mini?R*.12:1.5))}" fill="none" stroke="${col}" stroke-width="${mini?R*.24:3}" stroke-linejoin="round"/>`+ring;
+  return `<polygon points="${P(R)}" fill="${mini?'rgba(255,255,255,.16)':'var(--l0)'}"/>`+ring;
+}
+const keyHex=(fill,stroke)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="${hexPts(12,12,10)}" fill="${fill}" ${stroke?`stroke="${stroke}" stroke-width="2.5"`:''} stroke-linejoin="round"/></svg>`;
+let hSel;
+function openHist(k){hSel=typeof k==='string'?k:dkey(new Date());drawHist();$('hist').showModal();const w=$('h-wrap');w.scrollLeft=w.scrollWidth}
+function drawHist(){
+  const t=new Date(),today=dkey(t);
+  const rows=S.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7));
+  const C=26,R=11,L=2,T=24;
+  let start=new Date(S.since+'T12:00:00');const min=new Date(t);min.setDate(min.getDate()-7*12);if(start>min)start=min;
+  start.setDate(start.getDate()-((start.getDay()+6)%7));
+  const end=new Date(t);end.setHours(12);end.setDate(end.getDate()+(6-((end.getDay()+6)%7)));
+  let s='',col=0,lastM=-1,sel='';const labs=[];
+  let total=0,best=0,run=0,mDone=0,mAll=0;
+  for(const w=new Date(start);w<=end;w.setDate(w.getDate()+7),col++){
+    const m=w.getMonth();
+    if(m!==lastM){labs.push([col,m]);lastM=m}
+    rows.forEach((dw,ri)=>{
+      const d=new Date(w);d.setDate(w.getDate()+((dw+6)%7));const k=dkey(d),st=status(k,dw);
+      const cx=L+col*C+C/2,cy=T+ri*C+C/2;
+      if(st==='done'){total++;run++;best=Math.max(best,run)}else if(st==='miss'||st==='part')run=0;
+      if(d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear()&&(st==='done'||st==='part'||st==='miss')){mAll++;if(st==='done')mDone++}
+      let g;
+      if(st==='off')g=`<polygon points="${hexPts(cx,cy,3.5)}" fill="var(--lo)"/>`;
+      else if(st==='fut')g=`<polygon points="${hexPts(cx,cy,R-1)}" fill="none" stroke="var(--lf)" stroke-width="1.5" stroke-linejoin="round"/>`;
+      else g=cellG(cx,cy,R,level(k,st),ROWC[dw],k===today,false);
+      s+=`<g class="c" data-k="${k}"><rect x="${cx-C/2}" y="${cy-C/2}" width="${C}" height="${C}" fill="transparent"/>${g}</g>`;
+      if(k===hSel)sel=`<polygon points="${hexPts(cx,cy,R+3)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>`;
+    });
+  }
+  labs.forEach((l,i)=>{if(!labs[i+1]||labs[i+1][0]-l[0]>=3)s+=`<text x="${L+l[0]*C}" y="13">${MN[l[1]].slice(0,3)}</text>`});
+  const dsv=$('h-days'),DH=T+rows.length*C+2;dsv.setAttribute('width',34);dsv.setAttribute('height',DH);dsv.setAttribute('viewBox',`0 0 34 ${DH}`);
+  dsv.innerHTML=rows.map((dw,ri)=>`<text x="0" y="${T+ri*C+C/2+4}">${DN[dw]}</text>`).join('');
+  const W=L+col*C+4,H=T+rows.length*C+2;
+  const g=$('h-grid');g.setAttribute('width',W);g.setAttribute('height',H);g.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  g.innerHTML=s+sel;
+  $('h-streak').textContent=streak();$('h-best').textContent=best;$('h-total').textContent=total;
+  $('h-month').textContent=mAll?Math.round(mDone/mAll*100)+'%':'–';
+  $('h-mlab').textContent=mAll?mDone+' of '+mAll+' in '+MN[t.getMonth()]:'this month';
+  const kx=(lv,c,td)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${cellG(12,12,9,lv,c,td,false)}</svg>`;
+  $('h-key').innerHTML=`<span>${kx(3,ROWC[1])}${kx(3,ROWC[2])}${kx(3,ROWC[3])} All done</span><span>${kx(1,ROWC[4])} Some done</span><span>${kx(0)} Missed</span><span>${kx(0,'',true)} Today</span><span>${keyHex('none','var(--lf)')} Coming up</span>`;
+  drawDay();
+}
+function drawDay(){
+  const d=new Date(hSel+'T12:00:00'),st=status(hSel,d.getDay()),h=S.hist[hSel];
+  const head=`<h3>${DL[d.getDay()]}, ${MN[d.getMonth()]} ${d.getDate()}</h3>`;
+  let body='';
+  const hn=holiday(d),sd=S.days.includes(d.getDay())&&hSel>=S.since&&!hn;
+  if(hn&&S.days.includes(d.getDay()))body=`<p class="note" style="margin:0">Holiday: ${hn}. No list.</p>`;
+  else if(S.off[hSel])body='<p class="note" style="margin:0">Marked as a day off.</p>';
+  else if(st==='off')body=`<p class="note" style="margin:0">${S.days.includes(d.getDay())&&hSel<S.since?'Before Chexagon started.':'Not a school day.'}</p>`;
+  else if(st==='fut')body='<p class="note" style="margin:0">Still to come.</p>';
+  else if(!h)body=`<p class="note" style="margin:0">${st==='today'?'Nothing checked yet today.':'Chexagon was not opened this day, so nothing was checked.'}</p>`;
+  else body=`<p class="note" style="margin:0">${h.d} of ${h.n} done</p>`+h.it.map(x=>`<div class="it ${x[2]?'':'no'}">${hexSvg(PAL[x[1]%PAL.length][1],!!x[2])}<span>${esc(x[0])}</span></div>`).join('');
+  if(sd&&st!=='done')body+=`<div><button class="btn alt" id="h-off" type="button" style="background:var(--row)">${S.off[hSel]?'Undo day off':'Mark as a day off'}</button></div>`;
+  $('h-day').innerHTML=head+body;
+}
+$('h-grid').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(!g)return;hSel=g.dataset.k;const sl=$('h-wrap').scrollLeft;drawHist();$('h-wrap').scrollLeft=sl});
+$('h-day').addEventListener('click',e=>{if(!e.target.closest('#h-off'))return;if(S.off[hSel])delete S.off[hSel];else S.off[hSel]=1;save();render();const sl=$('h-wrap').scrollLeft;drawHist();$('h-wrap').scrollLeft=sl});
+$('h-close').addEventListener('click',()=>$('hist').close());
+$('histbtn').addEventListener('click',()=>openHist());
+let wallFirst=true;
+const started=()=>Object.values(S.hist).some(h=>h&&h.d>0);
+function drawWall(){
+  const t=new Date(),today=dkey(t),fresh=!started();
+  const rows=S.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7));
+  const box=$('wall').clientWidth-28,C=fresh?(box>600?30:28):(box>600?24:20),R=C*.44;
+  const end=new Date(t);end.setHours(12);end.setDate(end.getDate()+(6-((end.getDay()+6)%7)));
+  const need=Math.max(4,Math.floor(box/C));
+  let start=new Date(S.since+'T12:00:00');const min=new Date(end);min.setDate(end.getDate()-7*need+1);if(fresh||start>min)start=min;
+  start.setDate(start.getDate()-((start.getDay()+6)%7));
+  let s='',col=0;
+  for(const w=new Date(start);w<=end;w.setDate(w.getDate()+7),col++){
+    rows.forEach((dw,ri)=>{
+      const d=new Date(w);d.setDate(w.getDate()+((dw+6)%7));const k=dkey(d),cx=col*C+C/2,cy=ri*C+C/2;
+      let g;
+      if(fresh){const x=(col*37+ri*11+col*ri*5)%23;g=cellG(cx,cy,R,x<3?0:x<6?1:3,ROWC[dw],false,true)}
+      else{const st=status(k,dw);
+        if(st==='off')g=`<polygon points="${hexPts(cx,cy,R*.32)}" fill="rgba(255,255,255,.28)"/>`;
+        else if(st==='fut')g=`<polygon points="${hexPts(cx,cy,R-.5)}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.2"/>`;
+        else g=cellG(cx,cy,R,level(k,st),ROWC[dw],k===today,true);}
+      s+=`<g data-k="${k}" class="${!fresh&&k===today&&popId?'popped':''}"><rect x="${cx-C/2}" y="${cy-C/2}" width="${C}" height="${C}" fill="transparent"/>${g}</g>`;
+    });
+  }
+  const W=col*C,H=rows.length*C,g=$('mgrid');
+  g.setAttribute('width',W);g.setAttribute('height',H);g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.innerHTML=s;
+  $('intro').hidden=!fresh;
+  $('wall').hidden=!rows.length;
+  if(wallFirst){wallFirst=false;requestAnimationFrame(()=>{const m=$('wsc');m.scrollLeft=m.scrollWidth})}
+}
+$('ilogo').innerHTML=`<polygon points="${hexPts(50,51,47)}" fill="#fff"/><polygon points="${hexPts(50,51,40)}" fill="#FF5FA8"/>${tick(50,52,40,'#fff')}`;
+const wallRO=new ResizeObserver(()=>drawWall());wallRO.observe($('wall'));
+$('wall').addEventListener('click',e=>{const g=e.target.closest('[data-k]');openHist(!started()?undefined:g?g.dataset.k:undefined)});
+$('wall').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openHist()}});
+
+function scUrl(){return 'shortcuts://run-shortcut?name='+encodeURIComponent(S.sc||'Homework Done')}
+function toggle(id){
+  const c=context();if(!c.school)return;
+  const arr=new Set(S.done[c.key]||[]);
+  arr.has(id)?arr.delete(id):(arr.add(id),popId=id);
+  S.done[c.key]=[...arr];
+  const keep=new Date();keep.setDate(keep.getDate()-14);const kk=dkey(keep);
+  for(const k in S.done)if(k<kk)delete S.done[k];
+  const old=new Date();old.setDate(old.getDate()-730);const ok2=dkey(old);for(const k in S.hist)if(k<ok2)delete S.hist[k];
+  save();render();
+  const n=c.items.length,all=c.items.every(i=>arr.has(i.id));
+  if(all&&n&&S.setup&&S.auto&&S.fired!==c.key){S.fired=c.key;save();setTimeout(()=>{location.href=scUrl()},900)}
+}
+
+/* swipe */
+const OPEN=160;let drag=null,justDragged=false;
+function setOpen(f,open){f.style.transform=open?`translateX(-${OPEN}px)`:'';f.classList.toggle('open',open)}
+function closeAll(except){document.querySelectorAll('.face.open').forEach(f=>{if(f!==except)setOpen(f,false)})}
+const list=$('list');
+list.addEventListener('pointerdown',e=>{
+  const f=e.target.closest('.face');if(!f)return;
+  drag={f,x:e.clientX,y:e.clientY,base:f.classList.contains('open')?-OPEN:0,cur:0,moved:false,pid:e.pointerId};
+});
+list.addEventListener('pointermove',e=>{
+  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved){
+    if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){drag.moved=true;try{drag.f.setPointerCapture(drag.pid)}catch(_){};drag.f.style.transition='none';closeAll(drag.f)}
+    else if(Math.abs(dy)>10){drag=null;return}else return;
+  }
+  drag.cur=Math.max(-OPEN-40,Math.min(0,drag.base+dx));
+  drag.f.style.transform=`translateX(${drag.cur}px)`;
+});
+const endDrag=()=>{if(!drag)return;if(drag.moved){drag.f.style.transition='';setOpen(drag.f,drag.cur<-OPEN/2);justDragged=true;setTimeout(()=>justDragged=false,60)}drag=null};
+list.addEventListener('pointerup',endDrag);list.addEventListener('pointercancel',endDrag);
+list.addEventListener('click',e=>{
+  if(justDragged){e.preventDefault();return}
+  const li=e.target.closest('li');if(!li)return;const id=li.dataset.id;
+  const act=e.target.closest('[data-act]')?.dataset.act;
+  const f=li.querySelector('.face');
+  if(act==='edit'){setOpen(f,false);openEd(id);return}
+  if(act==='del'){del(id);return}
+  if(e.target.closest('.go'))return;
+  if(f.classList.contains('open')){setOpen(f,false);return}
+  closeAll();toggle(id);
+});
+
+/* delete + undo */
+let undoT=null,undoData=null;
+function del(id){
+  const i=S.items.findIndex(x=>x.id===id);if(i<0)return;
+  undoData={it:S.items[i],i};S.items.splice(i,1);save();render();
+  $('toast-t').textContent='Removed "'+undoData.it.t+'"';$('toast').classList.add('show');
+  clearTimeout(undoT);undoT=setTimeout(()=>$('toast').classList.remove('show'),5000);
+}
+$('undo').addEventListener('click',()=>{if(undoData){S.items.splice(undoData.i,0,undoData.it);undoData=null;save();render()}$('toast').classList.remove('show')});
+
+/* editor */
+let edId=null,edDays=[],edCol=0;
+function chips(el,days,sel,all){el.innerHTML=(all?[0,1,2,3,4,5,6]:days).map(x=>`<button type="button" data-d="${x}" aria-pressed="${sel.includes(x)}">${DN[x]}</button>`).join('')}
+function swatches(){ $('f-col').innerHTML=PAL.map((p,i)=>`<button type="button" data-c="${i}" aria-label="${p[0]}" aria-pressed="${i===edCol}"><svg viewBox="0 0 100 100"><polygon points="${hexPts(50,50,44)}" fill="${p[1]}" stroke="transparent" stroke-linejoin="round"/></svg></button>`).join('')}
+function openEd(id){
+  const it=S.items.find(x=>x.id===id);edId=id||null;
+  $('edh').textContent=it?'Edit task':'New task';
+  $('f-name').value=it?it.t:'';$('f-link').value=it?it.u:'';
+  edDays=it&&it.d&&it.d.length?it.d.slice():S.days.slice();
+  edCol=it?it.c:(S.items.length%PAL.length);
+  chips($('f-days'),S.days,edDays);swatches();
+  $('f-del').hidden=!it;
+  $('ed').showModal();setTimeout(()=>{if(!it)$('f-name').focus()},50);
+}
+$('f-days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;edDays=edDays.includes(d)?edDays.filter(x=>x!==d):[...edDays,d];b.setAttribute('aria-pressed',edDays.includes(d))});
+$('f-col').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;edCol=+b.dataset.c;swatches()});
+$('f-cancel').addEventListener('click',()=>$('ed').close());
+$('f-del').addEventListener('click',()=>{$('ed').close();if(edId)del(edId)});
+$('edf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=$('f-name').value.trim();if(!t)return;
+  let u=$('f-link').value.trim();if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;
+  const d=edDays.length===S.days.length||!edDays.length?null:edDays.slice().sort();
+  const it=S.items.find(x=>x.id===edId);
+  if(it)Object.assign(it,{t,u,d,c:edCol});else S.items.push({id:uid(),t,u,d,c:edCol});
+  save();$('ed').close();render();
+});
+$('add').addEventListener('click',()=>openEd(null));
+
+/* settings */
+function openSet(){
+  chips($('s-days'),[],S.days,true);$('s-sc').value=S.sc;$('s-auto').checked=S.auto;$('s-hol').checked=S.hol!==false;
+  $('s-status').textContent=S.setup?'Pop-ups are set up on this device.':'Pop-ups are not set up yet.';
+  $('set').showModal();
+}
+$('s-days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;S.days=S.days.includes(d)?S.days.filter(x=>x!==d):[...S.days,d].sort();b.setAttribute('aria-pressed',S.days.includes(d));save();render()});
+$('s-sc').addEventListener('change',()=>{S.sc=$('s-sc').value.trim()||'Homework Done';save()});
+$('s-hol').addEventListener('change',()=>{S.hol=$('s-hol').checked;save();render()});
+$('s-auto').addEventListener('change',()=>{S.auto=$('s-auto').checked;save()});
+$('s-reset').addEventListener('click',()=>{S.items=defaults();save();render();$('s-reset').textContent='List reset'});
+$('s-close').addEventListener('click',()=>$('set').close());
+$('s-guide').addEventListener('click',()=>{$('set').close();openGuide()});
+$('setbtn').addEventListener('click',openSet);
+
+/* permission + guide */
+function openGuide(){
+  $('g-name').textContent=S.sc;$('g-done').checked=S.setup;
+  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  $('g-home').textContent=standalone?'Chexagon is on your Home Screen. Three short steps to make it pop up.':'First, add Chexagon to your Home Screen: tap Share, then Add to Home Screen. Then do these three steps.';
+  $('guide').showModal();
+}
+$('g-test').addEventListener('click',()=>{location.href=scUrl()});
+$('g-copy').addEventListener('click',async()=>{const u=location.href.split('#')[0].split('?')[0];try{await navigator.clipboard.writeText(u);$('g-copy').textContent='Copied'}catch(_){$('g-copy').textContent=u}});
+$('g-done').addEventListener('change',()=>{S.setup=$('g-done').checked;save();render()});
+$('g-close').addEventListener('click',()=>$('guide').close());
+$('ask-yes').addEventListener('click',()=>{S.ask='yes';save();$('ask').close();openGuide()});
+$('ask-no').addEventListener('click',()=>{S.ask='no';save();$('ask').close()});
+$('offbtn').addEventListener('click',()=>{S.fired=dkey(new Date());save();location.href=scUrl()});
+
+render();
+if(!S.ask)setTimeout(()=>{try{$('ask').showModal()}catch(_){}},400);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+setInterval(render,60000);
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>

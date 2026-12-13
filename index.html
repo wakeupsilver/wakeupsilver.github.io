@@ -58,6 +58,7 @@ const USER = 'wakeupsilver';
 const HIDE = ['wakeupsilver.github.io', 'wordcloud', 'tic-tac-mania'];   // wordcloud: a fork whose live page is blank; tic-tac-mania: covered by Mania Arena
 // Optional nicer names, and a description (desc) for repos with none on GitHub. Card pictures come from shots/<repo>.jpg. Repos not listed here still show up automatically.
 const EXTRA = {
+  'chexagon':                  { title: 'Chexagon' },
   'court-tracker':             { title: 'Dinkronize', desc: 'Dinkronize: swing in sync with a pickleball coach. Your camera puts your skeleton beside his, scores every swing, and tells you one thing to fix. Nothing leaves your browser.' },
   'top-ensemble':              { title: 'Top Ensemble' },
   'frac-a-mole':               { title: 'Frac-a-Mole' },
@@ -81,6 +82,8 @@ const EXTRA = {
 };
 // Projects living in a folder of this site instead of their own repo (shown unless a repo of that name exists).
 const MANUAL = [
+  { name: 'chexagon', has_pages: false, homepage: 'https://wakeupsilver.github.io/chexagon/', pushed_at: '2026-12-13T15:30:00Z', fork: false,
+    description: 'Chexagon: homework first. A school-day checklist for the iPad home screen with launch buttons for each task, and a hexagon tile wall that fills in with every finished day.' },
   { name: 'frac-a-mole', has_pages: false, homepage: 'https://wakeupsilver.github.io/frac-a-mole/', pushed_at: '2026-11-18T19:05:00Z', fork: false,
     description: 'Frac-a-Mole: fractal whack-a-mole for Makey Makey. Whack a mole, dive into its hole, four more are waiting. Forever.' },
   { name: 'top-ensemble', has_pages: false, homepage: 'https://wakeupsilver.github.io/top-ensemble/', pushed_at: '2026-11-18T19:00:00Z', fork: false,
@@ -88,6 +91,7 @@ const MANUAL = [
 ];
 // Used only if GitHub can't be reached (offline, rate limit).
 const FALLBACK = [
+  ['chexagon', true, 'Chexagon: homework first. A school-day checklist for the iPad home screen with launch buttons for each task, and a hexagon tile wall that fills in with every finished day.'],
   ['court-tracker', true, 'Dinkronize: swing in sync with a pickleball coach. Your camera puts your skeleton beside his, scores every swing, and tells you one thing to fix. Nothing leaves your browser.'],
   ['top-ensemble', true, 'Top Ensemble: spin a top across a table and the camera turns it into a conductor for a 12-piece circus band. A gift for AnnMarie Thomas.'],
   ['frac-a-mole', true, 'Frac-a-Mole: fractal whack-a-mole for Makey Makey. Whack a mole, dive into its hole, four more are waiting. Forever.'],
