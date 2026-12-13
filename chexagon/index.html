@@ -149,8 +149,20 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
 .plabs{display:flex;justify-content:space-between;gap:4px;font-size:13px;font-weight:700;color:var(--soft);text-align:center;margin-top:-4px}
 .plabs button{flex:1;border:0;background:none;padding:2px 0;font:inherit;color:inherit;line-height:1.2}
 .plabs button[aria-pressed=true]{color:var(--ink)}
-.plabs button:first-child{text-align:left}.plabs button:last-child{text-align:right}
-@media(max-width:480px){.plabs .mid{display:none}}
+.plabs button:first-child{text-align:left}.plabs button:last-child{text-align:right}.plabs button:disabled{cursor:default}
+
+      .popbox{display:grid;gap:12px;border:2px solid var(--line);border-radius:18px;padding:14px}
+.autorow{display:flex;align-items:center;gap:12px;cursor:pointer}
+.autorow svg{width:40px;height:40px;flex:none;color:var(--co)}
+:root[data-theme=dark] .autorow svg{color:var(--li)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .autorow svg{color:var(--li)}}
+.autorow span{flex:1;display:grid}
+.autorow small{font-weight:600;color:var(--soft);font-size:14px}
+.sw2{appearance:none;-webkit-appearance:none;flex:none;width:58px;height:34px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.sw2::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw2:checked{background:var(--fl)}.sw2:checked::after{transform:translateX(24px)}
+#s-manual.dim{opacity:.38}
+#s-schedrow[hidden]{display:none}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 .popped{animation:pop .5s ease;transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:reduce){.face{transition:none}.popped{animation:none}}
@@ -213,12 +225,16 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
   <div>
     <h2>Settings</h2>
     <div><label style="margin-bottom:6px">School days</label><div class="chips" id="s-days"></div><p class="note" style="margin:6px 0 0">The list shows on these days. Each task can also be set to only some of them.</p></div>
-    <div><label style="margin-bottom:6px">Schedule</label><div class="chips" id="s-sched"><button type="button" data-s="school">School</button><button type="button" data-s="home">Homeschool</button></div></div>
-    <div><label for="s-pop" style="display:block">Pop up: <span id="s-popv" style="color:var(--fl)"></span></label>
-      <input type="range" id="s-pop" min="0" max="4" step="1">
-      <div class="plabs" id="s-plabs"></div>
-      <p class="note" id="s-popd" style="margin:6px 0 0"></p>
-      <div id="s-popapply" hidden style="margin-top:8px"><button class="btn y" id="s-apply" type="button">Save to Shortcuts</button> <span class="note">Needed once after changing this.</span></div>
+    <div class="popbox">
+      <label class="autorow" for="s-autop"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="4" r="2.6" fill="currentColor"/><rect x="7" y="10" width="26" height="22" rx="7" fill="currentColor"/><circle cx="15" cy="20" r="3.2" fill="var(--row)"/><circle cx="25" cy="20" r="3.2" fill="var(--row)"/><path d="M15 27h10" stroke="var(--row)" stroke-width="2.6" stroke-linecap="round"/><rect x="3" y="17" width="4" height="8" rx="2" fill="currentColor"/><rect x="33" y="17" width="4" height="8" rx="2" fill="currentColor"/></svg><span><b>Automatic</b><small>Interactive: strict at first, backs off as you prove yourself</small></span><input type="checkbox" id="s-autop" class="sw2"></label>
+      <div id="s-schedrow"><div class="chips" id="s-sched"><button type="button" data-s="school">School</button><button type="button" data-s="home">Homeschool</button></div></div>
+      <div id="s-manual">
+        <label for="s-pop" style="display:block">Manual: <span id="s-popv" style="color:var(--fl)"></span></label>
+        <input type="range" id="s-pop" min="0" max="3" step="1">
+        <div class="plabs" id="s-plabs"></div>
+      </div>
+      <p class="note" id="s-popd" style="margin:0"></p>
+      <div id="s-popapply" hidden><button class="btn y" id="s-apply" type="button">Save to Shortcuts</button> <span class="note">Needed once after changing this.</span></div>
     </div>
     <label>Name of your "done" shortcut<input type="text" id="s-sc" maxlength="60"></label>
     <div><label class="tog"><input type="checkbox" id="s-hol"> Skip major holidays</label><p class="note" style="margin:4px 0 0">New Year's Day, Memorial Day, Fourth of July, Labor Day, Thanksgiving and the day after, Christmas Eve, Christmas Day, New Year's Eve. Other days off can be marked in History.</p></div>
@@ -316,7 +332,7 @@ const defaults=()=>[
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.items))S={v:1,items:defaults(),days:[1,2,3,4,5],done:{},ask:null,setup:false,auto:true,sc:'Homework Done',fired:''};
-S.hist=S.hist||{};if(S.popV!==2){S.pop=1;S.popSaved=null;S.popV=2}
+S.hist=S.hist||{};if(S.popV!==3){S.autop=S.pop==null||S.pop===1;S.manual={0:0,2:1,3:2,4:3}[S.pop]??0;S.popSaved=null;S.popV=3}
 if(!S.sched)S.sched='school';
 {const RN={'Make your bed':'Make bed','Do your exercises':'Do exercises','Do your math':'Do math'};S.items.forEach(i=>{if(RN[i.t])i.t=RN[i.t]})}S.off=S.off||{};
 if(!S.since){const ks=Object.keys(S.done||{}).sort();const t=new Date();S.since=ks[0]||(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'))}
@@ -540,8 +556,9 @@ const wallRO=new ResizeObserver(()=>drawWall());wallRO.observe($('wall'));
 $('wall').addEventListener('click',e=>{const g=e.target.closest('[data-k]');openHist(g?g.dataset.k:undefined)});
 $('wall').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openHist()}});
 
-const PM=['Always','Interactive','Occasionally','Once','Never'];
-const PD=['Pops up every time until the list is done.','Starts strict and backs off as you prove yourself. Every time on day one and after a missed day. Then once in the morning, often from noon to 3, and every time after 3 until the list is done.','Pops up often until the list is done: every third time an app is opened, or after an hour without one.','Pops up once a day until the list is done.','No pop-ups. The list is here whenever you open it.'];
+const PM=['Always','Often','Once','Never'],MAPM=[0,2,3,4];
+const PD=['Pops up every time until the list is done.','Pops up often until the list is done: every third time an app is opened, or after an hour without one.','Pops up once a day until the list is done.','No pop-ups. The list is here whenever you open it.'];
+const effMode=()=>S.autop?1:MAPM[S.manual||0];
 function nextSchool(){const d=new Date();for(let i=0;i<20;i++){d.setDate(d.getDate()+1);if(S.days.includes(d.getDay())&&!S.off[dkey(d)]&&!holiday(d))break}return dkey(d)}
 /* 24 hourly codes: 0 quiet, 1 every time, 2 every 90 min, 3 once until noon, 4 once a day */
 function plan(m,streakN){
@@ -553,7 +570,7 @@ function plan(m,streakN){
   return H(h=>h<a?'3':h<b?'2':'1');
 }
 function payload(){
-  const c=context(),h=S.hist[c.key],done=c.school&&h&&h.n&&h.d===h.n,m=S.pop??1,st=streak();
+  const c=context(),h=S.hist[c.key],done=c.school&&h&&h.n&&h.d===h.n,m=effMode(),st=streak();
   const today=c.key.replace(/-/g,''),N=nextSchool().replace(/-/g,'');
   const PDy=done||!c.school?'0'.repeat(24):plan(m,st);
   const PN=plan(m,done?st:0);
@@ -675,14 +692,17 @@ $('g-close').addEventListener('click',()=>$('guide').close());
 $('ask-yes').addEventListener('click',()=>{S.ask='yes';save();$('ask').close();if(standalone())openGuide();else openInstall(openGuide)});
 $('ask-no').addEventListener('click',()=>{S.ask='no';save();$('ask').close()});
 $('offbtn').addEventListener('click',()=>{S.fired=dkey(new Date());save();writePlan()});
-function popUI(){const m=S.pop??1,hm=S.sched==='home';$('s-pop').value=m;$('s-popv').textContent=PM[m];
-  $('s-popd').textContent=m===1?`Starts strict and backs off as you prove yourself. Every time on day one and after a missed day. Then once ${hm?'in the morning':'before 5 PM'}, often ${hm?'from noon to 3':'from 5 to 7 PM'} (every third app opened, or after an hour), and every time after ${hm?'3':'7'} until the list is done.`:PD[m];
+function popUI(){const m=S.manual||0,a=!!S.autop,hm=S.sched==='home';
+  $('s-autop').checked=a;$('s-pop').value=m;$('s-pop').disabled=a;$('s-manual').classList.toggle('dim',a);$('s-schedrow').hidden=!a;
+  $('s-popv').textContent=a?'off':PM[m];
+  $('s-plabs').innerHTML=PM.map((x,i)=>`<button type="button" data-m="${i}" aria-pressed="${!a&&i===m}" ${a?'disabled':''}>${x}</button>`).join('');
+  $('s-popd').textContent=a?`Every time on day one and after a missed day. Then once ${hm?'in the morning':'before 5 PM'}, often ${hm?'from noon to 3':'from 5 to 7 PM'} (every third app opened, or after an hour), and every time after ${hm?'3':'7 PM'} until the list is done.`:PD[m];
   $('s-sched').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.sched));
-  $('s-plabs').innerHTML=PM.map((x,i)=>`<button type="button" data-m="${i}" class="${i&&i<4?'mid':''}" aria-pressed="${i===m}">${x}</button>`).join('');
-  $('s-popapply').hidden=!S.setup||(S.popSaved===m&&S.schedSaved===S.sched)}
-$('s-pop').addEventListener('input',()=>{S.pop=+$('s-pop').value;save();popUI()});
-$('s-plabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.pop=+b.dataset.m;save();popUI()});
-$('s-apply').addEventListener('click',()=>{S.popSaved=S.pop??1;S.schedSaved=S.sched;save();writePlan()});
+  $('s-popapply').hidden=!S.setup||(S.popSaved===effMode()&&S.schedSaved===S.sched)}
+$('s-pop').addEventListener('input',()=>{S.manual=+$('s-pop').value;save();popUI()});
+$('s-autop').addEventListener('change',()=>{S.autop=$('s-autop').checked;save();popUI()});
+$('s-plabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.autop)return;S.manual=+b.dataset.m;save();popUI()});
+$('s-apply').addEventListener('click',()=>{S.popSaved=effMode();S.schedSaved=S.sched;save();writePlan()});
 $('s-sched').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sched=b.dataset.s;save();popUI()});
 
 /* install */
