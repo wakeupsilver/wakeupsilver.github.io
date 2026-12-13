@@ -16,7 +16,7 @@ PLAN = `TODAY,TODAYPLAN,NEXT,NEXTPLAN`
 - TODAYPLAN, NEXTPLAN: 24 digits, one per hour (0 = midnight hour):
   - 0 quiet
   - 1 pop up every time
-  - 2 at most every 90 minutes
+  - 2 now and then: every 3rd trigger, or the next trigger once 60+ minutes have passed since the last pop-up
   - 3 at most every 720 minutes (one early reminder)
   - 4 at most once a day
 - Any day after NEXT (a school day was missed) = pop up every time.
@@ -40,13 +40,22 @@ PLAN = `TODAY,TODAYPLAN,NEXT,NEXTPLAN`
    Otherwise: If Today = item 3 of Plan:
      item 4 of Plan -> Split Text by Every Character -> Get Item at index Slot -> Code
 6. If Code = 0: Stop This Shortcut.
-7. Dictionary {1: 0, 2: 90, 3: 720, 4: 1440} -> Get Value for Code -> Gap.
-8. Get File `last-pop.txt` (Error If Not Found off).
-   Get Time Between Dates (that, Current Date) in Minutes. If < Gap: Stop This Shortcut.
-9. Save File: Current Date -> `last-pop.txt`, Overwrite on.
+7. Get File `last-pop.txt` (Error If Not Found off).
+   Get Time Between Dates (that, Current Date) in Minutes -> Since.
+8. If Code = 2:
+     Get File `pop-count.txt` (Error off) -> Get Numbers -> Calculate + 1 -> Count
+     If Count < 3:
+       If Since < 60: Save File Count -> `pop-count.txt` (Overwrite on); Stop This Shortcut
+   Otherwise:
+     Dictionary {1: 0, 3: 720, 4: 1440} -> Get Value for Code -> Gap
+     If Since < Gap: Stop This Shortcut
+9. Save File `0` -> `pop-count.txt`, and Current Date -> `last-pop.txt` (Overwrite on).
 10. Open URLs: https://wakeupsilver.github.io/chexagon/?popup=1
 
 ## 3. Automations (Shortcuts > Automation), each Run Immediately -> Homework Check
 
 - Time of Day, weekly Mon-Fri. School: 3:30 PM, 5 PM, 6 PM, 7 PM, 7:30 PM, 8 PM, 8:30 PM. Homeschool: 8 AM, 12 PM, 1:30 PM, 3 PM, 4 PM, 5 PM, 6 PM.
 - App Is Opened: games and streaming apps (not YouTube or Khan Academy).
+  iOS has no "unlocked" trigger, so app opens stand in for unlocks.
+- For the "after an hour" rule, add hourly Time of Day automations across the
+  now-and-then window (School: 5 PM, 6 PM; Homeschool: 12 PM, 1 PM, 2 PM).
