@@ -55,6 +55,8 @@
 <script>
 const USER = 'wakeupsilver';
 // Repos to leave off the shelf (this page itself and anything else you don't want shown).
+// Repos to show near the bottom of the shelf, whatever their date (listed in the order they should appear).
+const BOTTOM = ['court-tracker', 'chexagon'];
 const HIDE = ['wakeupsilver.github.io', 'wordcloud', 'tic-tac-mania'];   // wordcloud: a fork whose live page is blank; tic-tac-mania: covered by Mania Arena
 // Optional nicer names, and a description (desc) for repos with none on GitHub. Card pictures come from shots/<repo>.jpg. Repos not listed here still show up automatically.
 const EXTRA = {
@@ -83,7 +85,7 @@ const EXTRA = {
 // Projects living in a folder of this site instead of their own repo (shown unless a repo of that name exists).
 const MANUAL = [
   { name: 'chexagon', has_pages: false, homepage: 'https://wakeupsilver.github.io/chexagon/', pushed_at: '2026-12-13T15:30:00Z', fork: false,
-    description: 'Chexagon: homework first. A school-day checklist for the iPad home screen with launch buttons for each task, and a hexagon tile wall that fills in with every finished day.' },
+    description: 'Chexagon: homework first. A school-day checklist for the iPad home screen with launch buttons for each task, and a wall of hexagons that fills in with every finished day.' },
   { name: 'frac-a-mole', has_pages: false, homepage: 'https://wakeupsilver.github.io/frac-a-mole/', pushed_at: '2026-11-18T19:05:00Z', fork: false,
     description: 'Frac-a-Mole: fractal whack-a-mole for Makey Makey. Whack a mole, dive into its hole, four more are waiting. Forever.' },
   { name: 'top-ensemble', has_pages: false, homepage: 'https://wakeupsilver.github.io/top-ensemble/', pushed_at: '2026-11-18T19:00:00Z', fork: false,
@@ -91,7 +93,7 @@ const MANUAL = [
 ];
 // Used only if GitHub can't be reached (offline, rate limit).
 const FALLBACK = [
-  ['chexagon', true, 'Chexagon: homework first. A school-day checklist for the iPad home screen with launch buttons for each task, and a hexagon tile wall that fills in with every finished day.'],
+  ['chexagon', true, 'Chexagon: homework first. A school-day checklist for the iPad home screen with launch buttons for each task, and a wall of hexagons that fills in with every finished day.'],
   ['court-tracker', true, 'Dinkronize: swing in sync with a pickleball coach. Your camera puts your skeleton beside his, scores every swing, and tells you one thing to fix. Nothing leaves your browser.'],
   ['top-ensemble', true, 'Top Ensemble: spin a top across a table and the camera turns it into a conductor for a 12-piece circus band. A gift for AnnMarie Thomas.'],
   ['frac-a-mole', true, 'Frac-a-Mole: fractal whack-a-mole for Makey Makey. Whack a mole, dive into its hole, four more are waiting. Forever.'],
@@ -124,7 +126,8 @@ function render(repos) {
   const list = repos
     .filter(r => !r.archived && !HIDE.includes(r.name))
     // Most recently published first, so whatever was worked on last is at the top.
-    .sort((a, b) => String(b.pushed_at||b.created_at||'').localeCompare(String(a.pushed_at||a.created_at||'')));
+    .sort((a, b) => String(b.pushed_at||b.created_at||'').localeCompare(String(a.pushed_at||a.created_at||'')))
+    .sort((a, b) => BOTTOM.indexOf(a.name) - BOTTOM.indexOf(b.name));
   document.getElementById('grid').innerHTML = list.map(r => {
     const x = EXTRA[r.name] || {};
     const h = hash(r.name);
