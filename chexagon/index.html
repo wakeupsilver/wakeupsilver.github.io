@@ -163,7 +163,13 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
 .sw2:checked{background:var(--fl)}.sw2:checked::after{transform:translateX(24px)}
 #s-manual.dim{opacity:.38}
 #s-schedrow[hidden]{display:none}
-#s-start{font:inherit;font-weight:800;color:var(--ink);background:var(--row);border:2px solid var(--line);border-radius:10px;padding:4px 6px;min-height:40px}
+#s-schedrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.startrow{display:flex;align-items:center;gap:8px;font-weight:800}
+.info{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:4px;border-radius:50%;border:2px solid currentColor;background:none;color:var(--co);font:italic 800 13px/1 Georgia,serif;padding:0;vertical-align:middle;cursor:pointer}
+.info::before{content:'';position:absolute;width:44px;height:44px}
+.info[aria-expanded=true]{background:var(--co);border-color:var(--co);color:#fff}
+#s-autoinfo{background:var(--line);border-radius:14px;padding:10px 12px;margin:0;color:var(--ink)}
+#s-start{font:inherit;font-size:16px;font-weight:800;color:var(--ink);background:var(--row);border:2px solid var(--line);border-radius:10px;padding:4px 6px;min-height:40px}
 .hol{border:0;background:none;color:var(--on);font-weight:800;font-size:15px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:underline;text-underline-offset:3px;opacity:.9}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 .popped{animation:pop .5s ease;transform-box:fill-box;transform-origin:center}
@@ -229,8 +235,9 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
     <h2>Settings</h2>
     <div><label style="margin-bottom:6px">School days</label><div class="chips" id="s-days"></div><p class="note" style="margin:6px 0 0">The list shows on these days. Each task can also be set to only some of them.</p></div>
     <div class="popbox">
-      <label class="autorow" for="s-autop"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="4" r="2.6" fill="currentColor"/><rect x="7" y="10" width="26" height="22" rx="7" fill="currentColor"/><circle cx="15" cy="20" r="3.2" fill="var(--row)"/><circle cx="25" cy="20" r="3.2" fill="var(--row)"/><path d="M15 27h10" stroke="var(--row)" stroke-width="2.6" stroke-linecap="round"/><rect x="3" y="17" width="4" height="8" rx="2" fill="currentColor"/><rect x="33" y="17" width="4" height="8" rx="2" fill="currentColor"/></svg><span><b>Automatic</b><small>Strict at first, backs off as you prove yourself</small></span><input type="checkbox" id="s-autop" class="sw2"></label>
-      <div id="s-schedrow"><div class="chips" id="s-sched"><button type="button" data-s="school">School</button><button type="button" data-s="home">Homeschool</button></div></div>
+      <label class="autorow" for="s-autop"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="4" r="2.6" fill="currentColor"/><rect x="7" y="10" width="26" height="22" rx="7" fill="currentColor"/><circle cx="15" cy="20" r="3.2" fill="var(--row)"/><circle cx="25" cy="20" r="3.2" fill="var(--row)"/><path d="M15 27h10" stroke="var(--row)" stroke-width="2.6" stroke-linecap="round"/><rect x="3" y="17" width="4" height="8" rx="2" fill="currentColor"/><rect x="33" y="17" width="4" height="8" rx="2" fill="currentColor"/></svg><span><b>Automatic</b><small>Strict at first, backs off as you prove yourself <button type="button" class="info" id="s-info" aria-label="How Automatic works" aria-expanded="false">i</button></small></span><input type="checkbox" id="s-autop" class="sw2"></label>
+      <p class="note" id="s-autoinfo" hidden></p>
+      <div id="s-schedrow"><div class="chips" id="s-sched"><button type="button" data-s="school">School</button><button type="button" data-s="home">Homeschool</button></div><label class="startrow">Starts after <select id="s-start"></select></label></div>
       <div id="s-manual">
         <label for="s-pop" style="display:block">Manual: <span id="s-popv" style="color:var(--fl)"></span></label>
         <input type="range" id="s-pop" min="0" max="4" step="1">
@@ -699,15 +706,17 @@ function popUI(){const m=S.manual??3,a=!!S.autop,hm=S.sched==='home';
   $('s-autop').checked=a;$('s-pop').value=m;$('s-pop').disabled=a;$('s-manual').classList.toggle('dim',a);$('s-schedrow').hidden=!a;
   $('s-popv').textContent=a?'off':m===0?'no pop-ups':m===4?'constant until done':MAN[m][0]+(m===1?' pop-up a day':' pop-ups a day');
   $('s-plabs').innerHTML=MAN.map(x=>x[0]).map((x,i)=>`<button type="button" data-m="${i}" aria-pressed="${!a&&i===m}" ${a?'disabled':''}>${x}</button>`).join('');
-  if(a){const st=startHour();$('s-popd').innerHTML=`Pop-ups: After <select id="s-start" aria-label="Start time">${Array.from({length:16},(_,k)=>k+6).map(h=>`<option value="${h}" ${h===st?'selected':''}>${hourName(h)}</option>`).join('')}</select> pop-ups start and ramp up as it gets later. Day 1, or after a missed day, pop-ups at every device unlock.`}
-  else $('s-popd').textContent=MAN[m][2];
+  {const st=startHour();$('s-start').innerHTML=Array.from({length:16},(_,k)=>k+6).map(h=>`<option value="${h}" ${h===st?'selected':''}>${hourName(h)}</option>`).join('');
+   $('s-autoinfo').textContent=`After ${hourName(st)}, pop-ups start and ramp up as it gets later: once at first, then every 3rd unlock, then every unlock until the list is done. Day 1, or after a missed day, pop-ups at every device unlock.`}
+  $('s-popd').hidden=a;$('s-popd').textContent=a?'':MAN[m][2];
   $('s-sched').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.sched));
   $('s-popapply').hidden=!S.setup||(S.popSaved===effMode()&&S.schedSaved===S.sched&&S.startSaved===startHour())}
 $('s-pop').addEventListener('input',()=>{S.manual=+$('s-pop').value;save();popUI()});
+$('s-info').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const b=$('s-info'),open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);$('s-autoinfo').hidden=!open});
 $('s-autop').addEventListener('change',()=>{S.autop=$('s-autop').checked;save();popUI()});
 $('s-plabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.autop)return;S.manual=+b.dataset.m;save();popUI()});
 $('s-apply').addEventListener('click',()=>{S.popSaved=effMode();S.startSaved=startHour();S.schedSaved=S.sched;save();writePlan()});
-$('s-popd').addEventListener('change',e=>{if(e.target.id!=='s-start')return;const h=+e.target.value;if(S.sched==='home')S.startH=h;else S.startS=h;save();popUI()});
+$('s-start').addEventListener('change',e=>{const h=+e.target.value;if(S.sched==='home')S.startH=h;else S.startS=h;save();popUI()});
 $('s-sched').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sched=b.dataset.s;save();popUI()});
 
 /* install */
