@@ -146,10 +146,10 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
 .ist img{border-radius:7px}
 .kbd{display:inline-block;background:var(--row);border:2px solid var(--line);border-radius:8px;padding:0 7px;font-weight:800;white-space:nowrap}
 #s-pop{width:100%;height:44px;accent-color:var(--fl)}
-.plabs{display:flex;justify-content:space-between;gap:4px;font-size:13px;font-weight:700;color:var(--soft);text-align:center;margin-top:-4px}
-.plabs button{flex:1;border:0;background:none;padding:2px 0;font:inherit;color:inherit;line-height:1.2}
+.plabs{position:relative;height:30px;font-size:13px;font-weight:700;color:var(--soft);margin:-4px 11px 0}
+.plabs button{position:absolute;top:0;transform:translateX(-50%);border:0;background:none;padding:4px 2px;font:inherit;color:inherit;line-height:1.2;white-space:nowrap}
 .plabs button[aria-pressed=true]{color:var(--ink)}
-.plabs button:first-child{text-align:left}.plabs button:last-child{text-align:right}.plabs button:disabled{cursor:default}
+.plabs button:last-child{transform:translateX(-80%)}.plabs button:disabled{cursor:default}
 
       .popbox{display:grid;gap:12px;border:2px solid var(--line);border-radius:18px;padding:14px}
 .autorow{display:flex;align-items:center;gap:12px;cursor:pointer}
@@ -166,6 +166,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
 #s-schedrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .startrow{display:flex;align-items:center;gap:8px;font-weight:800}
 .info{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:4px;border-radius:50%;border:2px solid currentColor;background:none;color:var(--co);font:italic 800 13px/1 Georgia,serif;padding:0;vertical-align:middle;cursor:pointer}
+.info[hidden]{display:none}
 .info::before{content:'';position:absolute;width:44px;height:44px}
 .info[aria-expanded=true]{background:var(--co);border-color:var(--co);color:#fff}
 #s-autoinfo{background:var(--line);border-radius:14px;padding:10px 12px;margin:0;color:var(--ink)}
@@ -572,7 +573,7 @@ const startHour=()=>S.sched==='home'?(S.startH??9):(S.startS??15);
 const hourName=h=>(h%12||12)+(h<12?' AM':' PM');
 function plan(m,streakN){
   const H=f=>Array.from({length:24},(_,h)=>f(h)).join('');
-  if(m!=='auto')return MAN[m][1].repeat(24);
+  if(m!=='auto'){const st=startHour(),c=MAN[m][1];return H(h=>h<st?'0':c)}
   if(streakN<1)return '1'.repeat(24);
   const st=startHour();
   return H(h=>h<st?'0':h<st+2?'3':h<st+4?'2':'1');
@@ -704,12 +705,12 @@ $('ask-yes').addEventListener('click',()=>{S.ask='yes';save();$('ask').close();i
 $('ask-no').addEventListener('click',()=>{S.ask='no';save();$('ask').close()});
 $('offbtn').addEventListener('click',()=>{S.fired=dkey(new Date());save();writePlan()});
 function popUI(){const m=S.manual??3,a=!!S.autop,hm=S.sched==='home';
-  $('s-autop').checked=a;$('s-pop').value=m;$('s-pop').disabled=a;$('s-manual').classList.toggle('dim',a);$('s-schedrow').hidden=!a;
+  $('s-autop').checked=a;$('s-pop').value=m;$('s-pop').disabled=a;$('s-manual').classList.toggle('dim',a);$('s-info').hidden=!a;if(!a){$('s-autoinfo').hidden=true;$('s-info').setAttribute('aria-expanded','false')}
   $('s-popv').textContent=a?'off':m===0?'no pop-ups':m===4?'constant until done':MAN[m][0]+(m===1?' pop-up a day':' pop-ups a day');
-  $('s-plabs').innerHTML=MAN.map(x=>x[0]).map((x,i)=>`<button type="button" data-m="${i}" aria-pressed="${!a&&i===m}" ${a?'disabled':''}>${x}</button>`).join('');
+  $('s-plabs').innerHTML=MAN.map(x=>x[0]).map((x,i)=>`<button type="button" style="left:${i*25}%" data-m="${i}" aria-pressed="${!a&&i===m}" ${a?'disabled':''}>${x}</button>`).join('');
   {const st=startHour();$('s-start').innerHTML=Array.from({length:16},(_,k)=>k+6).map(h=>`<option value="${h}" ${h===st?'selected':''}>${hourName(h)}</option>`).join('');
    $('s-autoinfo').textContent=`After ${hourName(st)}, pop-ups start and ramp up as it gets later: once at first, then every 3rd unlock, then every unlock until the list is done. Day 1, or after a missed day, pop-ups at every device unlock.`}
-  $('s-popd').hidden=a;$('s-popd').textContent=a?'':MAN[m][2];
+  $('s-popd').hidden=a;$('s-popd').textContent=a?'':(m?'After '+hourName(startHour())+': ':'')+MAN[m][2];
   $('s-sched').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.sched));
   $('s-popapply').hidden=!S.setup||(S.popSaved===effMode()&&S.schedSaved===S.sched&&S.startSaved===startHour())}
 $('s-pop').addEventListener('input',()=>{S.manual=+$('s-pop').value;save();popUI()});
