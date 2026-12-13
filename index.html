@@ -56,8 +56,9 @@
 const USER = 'wakeupsilver';
 // Repos to leave off the shelf (this page itself and anything else you don't want shown).
 const HIDE = ['wakeupsilver.github.io', 'wordcloud', 'tic-tac-mania'];   // wordcloud: a fork whose live page is blank; tic-tac-mania: covered by Mania Arena
-// Optional nicer names. Card pictures come from shots/<repo>.jpg. Repos not listed here still show up automatically.
+// Optional nicer names, and a description (desc) for repos with none on GitHub. Card pictures come from shots/<repo>.jpg. Repos not listed here still show up automatically.
 const EXTRA = {
+  'court-tracker':             { title: 'Dinkronize', desc: 'Dinkronize: swing in sync with a pickleball coach. Your camera puts your skeleton beside his, scores every swing, and tells you one thing to fix. Nothing leaves your browser.' },
   'top-ensemble':              { title: 'Top Ensemble' },
   'frac-a-mole':               { title: 'Frac-a-Mole' },
   'sips':                      { title: 'Sips' },
@@ -87,6 +88,7 @@ const MANUAL = [
 ];
 // Used only if GitHub can't be reached (offline, rate limit).
 const FALLBACK = [
+  ['court-tracker', true, 'Dinkronize: swing in sync with a pickleball coach. Your camera puts your skeleton beside his, scores every swing, and tells you one thing to fix. Nothing leaves your browser.'],
   ['top-ensemble', true, 'Top Ensemble: spin a top across a table and the camera turns it into a conductor for a 12-piece circus band. A gift for AnnMarie Thomas.'],
   ['frac-a-mole', true, 'Frac-a-Mole: fractal whack-a-mole for Makey Makey. Whack a mole, dive into its hole, four more are waiting. Forever.'],
   ['sips', true, 'A breathing game: sips, box breathing and three rounds of "Wim Hof" style breathing, played with your own breath.'],
@@ -127,7 +129,7 @@ function render(repos) {
       <div class="band" style="background:var(${COLORS[h % COLORS.length]})"><img src="shots/${encodeURIComponent(r.name)}.jpg" alt="" loading="lazy" onerror="this.remove()"></div>
       <div class="body">
         <h2>${esc(x.title || pretty(r.name))}</h2>
-        <p class="desc">${esc(r.description || '')}</p>
+        <p class="desc">${esc(x.desc || r.description || '')}</p>
         <div class="btns">
           ${live ? `<a class="btn play" href="${esc(live)}" target="_blank" rel="noopener">▶ Play</a>`
                  : `<span class="nodemo">No live demo yet</span>`}
