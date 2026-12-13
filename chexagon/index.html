@@ -138,8 +138,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
 .inst div{flex:1;min-width:180px}
 .inst b{display:block;font:600 19px/1.2 Fredoka,ui-rounded,sans-serif}
 .inst span{font-size:14px;opacity:.9}
-.inst .btn{background:var(--bu);color:#2A1548}
-.inst .later{background:transparent;color:var(--on);padding:0 12px}
+.inst .btn{background:var(--bu);color:#2A1548;flex:1 1 100%;min-height:56px;font-size:20px;border-radius:16px}
 .ist{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
 .ist li{display:flex;align-items:center;gap:12px;background:var(--line);border-radius:16px;padding:10px 14px;overflow:visible;font-weight:700;counter-increment:s}
 .ist li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--fl);color:#fff;display:grid;place-items:center;font:600 16px Fredoka,sans-serif}
@@ -171,7 +170,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
   <ul id="list"></ul>
   <div style="margin-top:10px"><button class="add" id="add" type="button"><span class="hx"></span>Add something</button></div>
   <p id="hint">Tap a task to check it off. Swipe it left to edit or delete. Tap the hexagons for your history.</p>
-  <div class="inst" id="instcard" hidden><img src="icon-180.png" alt=""><div><b>Get daily homework reminders</b><span>Install the control center that encourages early assignment completion.</span></div><button class="btn" id="instbtn" type="button">Install</button><button class="btn later" id="instlater" type="button">Later</button></div>
+  <div class="inst" id="instcard" hidden><img src="icon-180.png" alt=""><div><b>Get daily HW reminders</b><span>Install the control center that encourages early assignment completion.</span></div><button class="btn" id="instbtn" type="button">Install</button></div>
   <footer>
     <button class="btn" id="setbtn" type="button">Settings and pop-ups</button>
   </footer>
@@ -646,7 +645,7 @@ const LIVE='https://wakeupsilver.github.io/chexagon/';
 let bip=null,afterInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;showInstCard()});
 addEventListener('appinstalled',()=>{bip=null;S.installed=1;save();showInstCard();$('i-body').innerHTML='<p style="margin:0;font-weight:700">Installed. Open Chexagon from your Home Screen, Dock or app list from now on.</p>'});
-function showInstCard(){const later=S.instLater&&S.instLater>dkey(new Date());$('instcard').hidden=standalone()||!!S.installed&&!bip||later}
+function showInstCard(){$('instcard').hidden=standalone()||!!S.installed&&!bip}
 const shareIco='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M10 12H8v13h14V12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 4v14M10 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const addIco='<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="5" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 10v10M10 15h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const moreIco='<svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true" style="vertical-align:middle"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -678,7 +677,6 @@ $('i-body').addEventListener('click',async e=>{
 });
 $('i-close').addEventListener('click',()=>$('inst').close());
 $('instbtn').addEventListener('click',()=>openInstall());
-$('instlater').addEventListener('click',()=>{const d=new Date();d.setDate(d.getDate()+3);S.instLater=dkey(d);save();showInstCard()});
 showInstCard();
 
 render();
