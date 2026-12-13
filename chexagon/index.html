@@ -595,7 +595,6 @@ function toggle(id){
   S.done[c.dk2]=[...arr];
   const keep=new Date();keep.setDate(keep.getDate()-14);const kk=dkey(keep);
   for(const k in S.done)if(k<kk)delete S.done[k];
-  const old=new Date();old.setDate(old.getDate()-730);const ok2=dkey(old);for(const k in S.hist)if(k<ok2)delete S.hist[k];
   save();render();
   const n=c.items.length,all=c.items.every(i=>arr.has(i.id));
   if(c.school&&all&&n&&S.setup&&S.fired!==c.key){S.fired=c.key;save();setTimeout(writePlan,900)}
@@ -776,7 +775,7 @@ render();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 setInterval(render,60000);
 /* updates: check GitHub for a newer version whenever the app comes to the front */
-const APP_V=32;
+const APP_V=33;
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
 let lastCheck=0,newV=0;
