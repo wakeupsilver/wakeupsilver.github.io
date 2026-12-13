@@ -145,6 +145,16 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
 .ist svg,.ist img{width:30px;height:30px;flex:none}
 .ist img{border-radius:7px}
 .kbd{display:inline-block;background:var(--row);border:2px solid var(--line);border-radius:8px;padding:0 7px;font-weight:800;white-space:nowrap}
+#s-pop{width:100%;height:44px;accent-color:var(--fl)}
+.plabs{display:flex;justify-content:space-between;gap:4px;font-size:13px;font-weight:700;color:var(--soft);text-align:center;margin-top:-4px}
+.plabs button{flex:1;border:0;background:none;padding:2px 0;font:inherit;color:inherit;line-height:1.2}
+.plabs button[aria-pressed=true]{color:var(--ink)}
+.plabs button:first-child{text-align:left}.plabs button:last-child{text-align:right}
+@media(max-width:480px){.plabs .mid{display:none}}
+#oncebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bu);color:#2A1548;border-radius:18px;padding:10px 12px 10px 16px;font-weight:800;margin:0 0 12px}
+#oncebar[hidden]{display:none}
+#oncebar span{flex:1;min-width:160px}
+#oncebar button{border:0;min-height:44px;padding:0 18px;border-radius:999px;background:#2A1548;color:#fff;font-weight:800}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 .popped{animation:pop .5s ease;transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:reduce){.face{transition:none}.popped{animation:none}}
@@ -166,6 +176,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
     <p>Nothing will pop up again until the next school day.</p>
     <button class="btn y" id="offbtn" type="button" hidden>Turn off today's pop-ups</button>
   </div>
+  <div id="oncebar" hidden><span>That was today's one reminder.</span><button type="button" id="oncebtn">Got it</button></div>
   <div id="banner"></div>
   <ul id="list"></ul>
   <div style="margin-top:10px"><button class="add" id="add" type="button"><span class="hx"></span>Add something</button></div>
@@ -207,6 +218,12 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
   <div>
     <h2>Settings</h2>
     <div><label style="margin-bottom:6px">School days</label><div class="chips" id="s-days"></div><p class="note" style="margin:6px 0 0">The list shows on these days. Each task can also be set to only some of them.</p></div>
+    <div><label for="s-pop" style="display:block">Pop up: <span id="s-popv" style="color:var(--fl)"></span></label>
+      <input type="range" id="s-pop" min="0" max="4" step="1">
+      <div class="plabs" id="s-plabs"></div>
+      <p class="note" id="s-popd" style="margin:6px 0 0"></p>
+      <div id="s-popapply" hidden style="margin-top:8px"><button class="btn y" id="s-apply" type="button">Save to Shortcuts</button> <span class="note">Needed once after changing this.</span></div>
+    </div>
     <label>Name of your "done" shortcut<input type="text" id="s-sc" maxlength="60"></label>
     <div><label class="tog"><input type="checkbox" id="s-hol"> Skip major holidays</label><p class="note" style="margin:4px 0 0">New Year's Day, Memorial Day, Fourth of July, Labor Day, Thanksgiving and the day after, Christmas Eve, Christmas Day, New Year's Eve. Other days off can be marked in History.</p></div>
     <label class="tog"><input type="checkbox" id="s-auto"> Turn off pop-ups automatically when the list is done</label>
@@ -227,8 +244,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
       <h3>1. Make the "done" shortcut</h3>
       <p class="note" style="margin:0">In the Shortcuts app, tap +, name it <code id="g-name">Homework Done</code>, then add:</p>
       <ol class="steps">
-        <li><b>Current Date</b>, then <b>Format Date</b> with Custom format <code>yyyy-MM-dd</code></li>
-        <li><b>Save File</b> to the Shortcuts folder. Turn off Ask Where to Save, set Subpath to <code>homework-done.txt</code>, turn on Overwrite If File Exists</li>
+        <li><b>Save File</b>, set to save <b>Shortcut Input</b> (the date Chexagon sends) to the Shortcuts folder. Turn off Ask Where to Save, set Subpath to <code>homework-done.txt</code>, turn on Overwrite If File Exists</li>
       </ol>
       <div><button class="btn y" id="g-test" type="button">Test it now</button></div>
       <p class="note" style="margin:0">The first run asks permission to save. Choose Always Allow.</p>
@@ -238,8 +254,9 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
       <p class="note" style="margin:0">Name it <code>Homework Check</code> and add:</p>
       <ol class="steps">
         <li><b>Get File</b> from the Shortcuts folder, path <code>homework-done.txt</code>, Error If Not Found off</li>
-        <li><b>Current Date</b>, then <b>Format Date</b> Custom <code>yyyy-MM-dd</code></li>
-        <li><b>If</b> File is Formatted Date: <b>Stop This Shortcut</b></li>
+        <li><b>Get Numbers from Input</b>, using the file</li>
+        <li><b>Current Date</b>, then <b>Format Date</b> Custom <code>yyyyMMdd</code></li>
+        <li><b>If</b> Numbers is greater than or equal to Formatted Date: <b>Stop This Shortcut</b></li>
         <li><b>Format Date</b> Custom <code>EEE</code>. <b>If</b> it is <code>Sat</code> or <code>Sun</code>: <b>Stop This Shortcut</b></li>
         <li><b>Open URLs</b> with this page's address</li>
       </ol>
@@ -298,7 +315,7 @@ const defaults=()=>[
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.items))S={v:1,items:defaults(),days:[1,2,3,4,5],done:{},ask:null,setup:false,auto:true,sc:'Homework Done',fired:''};
-S.hist=S.hist||{};
+S.hist=S.hist||{};if(S.pop==null){S.pop=0;S.popSaved=0}
 {const RN={'Make your bed':'Make bed','Do your exercises':'Do exercises','Do your math':'Do math'};S.items.forEach(i=>{if(RN[i.t])i.t=RN[i.t]})}S.off=S.off||{};
 if(!S.since){const ks=Object.keys(S.done||{}).sort();const t=new Date();S.since=ks[0]||(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'))}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -521,7 +538,11 @@ const wallRO=new ResizeObserver(()=>drawWall());wallRO.observe($('wall'));
 $('wall').addEventListener('click',e=>{const g=e.target.closest('[data-k]');openHist(g?g.dataset.k:undefined)});
 $('wall').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openHist()}});
 
-function scUrl(){return 'shortcuts://run-shortcut?name='+encodeURIComponent(S.sc||'Homework Done')}
+const PM=['Always','Always if missed','Occasionally','Once','Never'];
+const PD=['Pops up at every reminder until the list is done.','Pops up only on a school day after one that wasn\'t finished.','Pops up about one school day in three, and after any missed day.','Pops up once a day. Tap Got it on the reminder to quiet the rest of the day.','No pop-ups. The list is here whenever you open it.'];
+function nextSchool(){const d=new Date();for(let i=0;i<20;i++){d.setDate(d.getDate()+1);if(S.days.includes(d.getDay())&&!S.off[dkey(d)]&&!holiday(d))break}return dkey(d)}
+function quietFor(){const t=dkey(new Date()),m=S.pop||0;if(m===4)return '2999-12-31';if(m===1)return nextSchool();if(m===2)return Math.random()<2/3?nextSchool():t;return t}
+function writeQ(k){S.lastQ=k;save();location.href='shortcuts://run-shortcut?name='+encodeURIComponent(S.sc||'Homework Done')+'&input=text&text='+k.replace(/-/g,'')}
 function toggle(id){
   const c=context();if(!c.dk2)return;
   const arr=new Set(S.done[c.dk2]||[]);
@@ -532,7 +553,7 @@ function toggle(id){
   const old=new Date();old.setDate(old.getDate()-730);const ok2=dkey(old);for(const k in S.hist)if(k<ok2)delete S.hist[k];
   save();render();
   const n=c.items.length,all=c.items.every(i=>arr.has(i.id));
-  if(c.school&&all&&n&&S.setup&&S.auto&&S.fired!==c.key){S.fired=c.key;save();setTimeout(()=>{location.href=scUrl()},900)}
+  if(c.school&&all&&n&&S.setup&&S.auto&&S.fired!==c.key){S.fired=c.key;save();setTimeout(()=>writeQ(quietFor()),900)}
 }
 
 /* swipe */
@@ -608,6 +629,7 @@ $('add').addEventListener('click',()=>openEd(null));
 
 /* settings */
 function openSet(){
+  popUI();
   chips($('s-days'),[],S.days,true);$('s-sc').value=S.sc;$('s-auto').checked=S.auto;$('s-hol').checked=S.hol!==false;
   $('s-status').textContent=S.setup?'Pop-ups are set up on this device.':'Pop-ups are not set up yet.';
   $('set').showModal();
@@ -628,13 +650,22 @@ function openGuide(){
   $('g-home').textContent=standalone?'Chexagon is on your Home Screen. Three short steps to make it pop up.':'Install Chexagon first with the Install button on the main screen, then open it from your Home Screen and come back here.';
   $('guide').showModal();
 }
-$('g-test').addEventListener('click',()=>{location.href=scUrl()});
-$('g-copy').addEventListener('click',async()=>{const u=location.href.split('#')[0].split('?')[0];try{await navigator.clipboard.writeText(u);$('g-copy').textContent='Copied'}catch(_){$('g-copy').textContent=u}});
+$('g-test').addEventListener('click',()=>{const y=new Date();y.setDate(y.getDate()-1);writeQ(dkey(y))});
+$('g-copy').addEventListener('click',async()=>{const u=location.href.split('#')[0].split('?')[0]+'?popup=1';try{await navigator.clipboard.writeText(u);$('g-copy').textContent='Copied'}catch(_){$('g-copy').textContent=u}});
 $('g-done').addEventListener('change',()=>{S.setup=$('g-done').checked;save();render()});
 $('g-close').addEventListener('click',()=>$('guide').close());
 $('ask-yes').addEventListener('click',()=>{S.ask='yes';save();$('ask').close();if(standalone())openGuide();else openInstall(openGuide)});
 $('ask-no').addEventListener('click',()=>{S.ask='no';save();$('ask').close()});
-$('offbtn').addEventListener('click',()=>{S.fired=dkey(new Date());save();location.href=scUrl()});
+$('offbtn').addEventListener('click',()=>{S.fired=dkey(new Date());save();writeQ(quietFor())});
+function popUI(){const m=S.pop||0;$('s-pop').value=m;$('s-popv').textContent=PM[m];$('s-popd').textContent=PD[m];
+  $('s-plabs').innerHTML=PM.map((x,i)=>`<button type="button" data-m="${i}" class="${i&&i<4?'mid':''}" aria-pressed="${i===m}">${x}</button>`).join('');
+  $('s-popapply').hidden=!S.setup||S.popSaved===m}
+$('s-pop').addEventListener('input',()=>{S.pop=+$('s-pop').value;save();popUI()});
+$('s-plabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.pop=+b.dataset.m;save();popUI()});
+$('s-apply').addEventListener('click',()=>{const c=context(),h=S.hist[c.key],done=c.school&&h&&h.n&&h.d===h.n,y=new Date();y.setDate(y.getDate()-1);
+  S.popSaved=S.pop||0;save();writeQ((S.pop||0)===4?'2999-12-31':done?quietFor():dkey(y))});
+$('oncebtn').addEventListener('click',()=>{$('oncebar').hidden=true;writeQ(dkey(new Date()))});
+{const c=context(),h=S.hist[c.key];$('oncebar').hidden=!(/[?&]popup=1/.test(location.search)&&(S.pop||0)===3&&S.setup&&c.school&&!(h&&h.n&&h.d===h.n))}
 
 /* install */
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
