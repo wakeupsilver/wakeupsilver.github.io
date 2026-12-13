@@ -541,7 +541,7 @@ $('wall').addEventListener('click',e=>{const g=e.target.closest('[data-k]');open
 $('wall').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openHist()}});
 
 const PM=['Always','Interactive','Occasionally','Once','Never'];
-const PD=['Pops up every time until the list is done.','Starts strict and backs off as you prove yourself. Every time on day one and after a missed day. Then once in the morning, now and then from noon to 3, and every time after 3 until the list is done.','Pops up often until the list is done: every third time an app is opened, or after an hour without one.','Pops up once a day until the list is done.','No pop-ups. The list is here whenever you open it.'];
+const PD=['Pops up every time until the list is done.','Starts strict and backs off as you prove yourself. Every time on day one and after a missed day. Then once in the morning, often from noon to 3, and every time after 3 until the list is done.','Pops up often until the list is done: every third time an app is opened, or after an hour without one.','Pops up once a day until the list is done.','No pop-ups. The list is here whenever you open it.'];
 function nextSchool(){const d=new Date();for(let i=0;i<20;i++){d.setDate(d.getDate()+1);if(S.days.includes(d.getDay())&&!S.off[dkey(d)]&&!holiday(d))break}return dkey(d)}
 /* 24 hourly codes: 0 quiet, 1 every time, 2 every 90 min, 3 once until noon, 4 once a day */
 function plan(m,streakN){
