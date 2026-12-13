@@ -34,6 +34,14 @@ main{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) ma
 #mgrid,#wlab{display:block}
 #wlab{flex:none}
 .wall text{font:700 11px Nunito,ui-rounded,sans-serif;fill:rgba(255,255,255,.55)}
+#dlayer .dt{opacity:0;transform-box:fill-box;transform-origin:center}
+#dlayer.in .dt{animation:tin .45s cubic-bezier(.3,1.5,.5,1) forwards;animation-delay:var(--d)}
+#dlayer.out .dt{opacity:1;animation:tout .6s ease forwards;animation-delay:var(--e)}
+@keyframes tin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes tout{from{opacity:1}to{opacity:0}}
+#dtext{margin:10px 4px 0;min-height:22px;color:#fff;font:600 17px/1.3 Fredoka,ui-rounded,sans-serif;text-align:center;opacity:0;transition:opacity .5s}
+#dtext.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#dlayer.in .dt{animation:none;opacity:1}#dlayer.out .dt{animation:none;opacity:0}#dtext{transition:none}}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;color:var(--on);margin:20px 4px 14px;flex-wrap:wrap}
 header h1{font-size:clamp(34px,6vw,50px)}
 #sub{font-weight:700;opacity:.92;margin-top:6px}
@@ -131,6 +139,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
     <svg id="wlab" aria-hidden="true"></svg>
     <div class="wsc" id="wsc"><svg id="mgrid" aria-hidden="true"></svg></div>
   </div>
+  <p id="dtext" aria-live="polite" hidden></p>
   <header>
     <div><h1 id="title">Homework first</h1><div id="sub"></div></div>
     <div id="count"></div>
@@ -295,9 +304,9 @@ function context(){
   let show=now,sdow=dow;
   if(!school&&S.days.length){for(let i=1;i<8;i++){const n=new Date(now);n.setDate(now.getDate()+i);if(S.days.includes(n.getDay())&&!S.off[dkey(n)]&&!holiday(n)){show=n;sdow=n.getDay();break}}}
   const items=S.items.filter(it=>daysFor(it).includes(sdow));
-  const key=dkey(now);
-  const done=new Set(school?(S.done[key]||[]):[]);
-  return {now,dow,school,sdow,items,key,done};
+  const key=dkey(now),dk2=school?key:(S.days.length?dkey(show):'');
+  const done=new Set(dk2?(S.done[dk2]||[]):[]);
+  return {now,dow,school,sdow,items,key,dk2,done};
 }
 
 let popId=null;
@@ -307,16 +316,16 @@ function render(){
   document.body.classList.toggle('alldone',all);
   $('title').textContent=c.school?(all?'Free to play':'Homework first'):'Free day';
   const offToday=S.off[c.key];
-  $('sub').textContent=c.school?DL[c.dow]+(all?', everything is done':', do these before anything else'):DL[c.dow]+(holiday(c.now)?', '+holiday(c.now):offToday?', day off':', no list today');
-  $('count').textContent=c.school&&n?d+' of '+n:'';
-  $('banner').textContent=c.school?'':(S.days.length?'Here is the list for '+DL[c.sdow]+'. You can change it now.':'No school days are set. Pick some in Settings.');
+  $('sub').textContent=c.school?DL[c.dow]+(all?', everything is done':', do these before anything else'):DL[c.dow]+(holiday(c.now)?', '+holiday(c.now):offToday?', day off':', nothing due today');
+  $('count').textContent=n&&(c.school||d)?d+' of '+n:'';
+  $('banner').textContent=c.school?'':(S.days.length?(d===n&&n?'All set for '+DL[c.sdow]+'. Nice head start!':'Get a head start on '+DL[c.sdow]+'?'):'No school days are set. Pick some in Settings.');
   $('offbtn').hidden=!(all&&S.setup);
   document.body.classList.toggle('off',!c.school);
   $('list').innerHTML=c.items.map(it=>{
     const col=PAL[it.c%PAL.length][1],on=c.done.has(it.id);
     const dd=it.d&&it.d.length&&it.d.length<S.days.length?'<span class="days">'+it.d.slice().sort().map(x=>DN[x]).join(' ')+'</span>':'';
     const go=it.u?`<a class="go" href="${esc(it.u)}" target="_blank" rel="noopener" style="background:${col}">Start ${arrow}</a>`:'';
-    return `<li data-id="${esc(it.id)}" class="${on?'done':''} ${c.school?'':'off'}"><div class="acts"><button class="e" data-act="edit" type="button">Edit</button><button class="d" data-act="del" type="button">Delete</button></div><div class="face"><button class="hx" data-act="check" type="button" aria-pressed="${on}" aria-label="${esc(it.t)}">${hexSvg(col,on)}</button><span class="t">${esc(it.t)}${dd}</span>${go}</div></li>`;
+    return `<li data-id="${esc(it.id)}" class="${on?'done':''} "><div class="acts"><button class="e" data-act="edit" type="button">Edit</button><button class="d" data-act="del" type="button">Delete</button></div><div class="face"><button class="hx" data-act="check" type="button" aria-pressed="${on}" aria-label="${esc(it.t)}">${hexSvg(col,on)}</button><span class="t">${esc(it.t)}${dd}</span>${go}</div></li>`;
   }).join('');
   $('add').querySelector('.hx').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${hexPts(50,50,46)}" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="14 10" stroke-linejoin="round"/><path d="M50 30v40M30 50h40" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg>`;
   if(c.school){const h={n:n,d:d,it:c.items.map(i=>[i.t,i.c,c.done.has(i.id)?1:0])};if(JSON.stringify(S.hist[c.key])!==JSON.stringify(h)){S.hist[c.key]=h;save()}}
@@ -411,6 +420,30 @@ $('h-day').addEventListener('click',e=>{if(!e.target.closest('#h-off'))return;if
 $('h-close').addEventListener('click',()=>$('hist').close());
 let wallFirst=true;
 const isoWeek=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-((d.getDay()+6)%7));const y1=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-y1)/864e5-3+((y1.getDay()+6)%7))/7)};
+const PHR=['Make your month look like this','Hexagonify your homework','Every done day lays a tile','Grout expectations','Tile by tile, day by day','Make it happen, one hex at a time'];
+const started=()=>Object.values(S.hist).some(h=>h&&h.d>0)||Object.values(S.done).some(a=>a&&a.length);
+const demo={on:false,t:null,phase:'',pat:null,i:0};let wallGeo=null;
+function newPat(){const n=wallGeo.cols*wallGeo.rows.length;return Array.from({length:n},()=>{const r=Math.random();return r<.09?0:r<.24?1:3})}
+function demoPaint(){
+  const L=document.getElementById('dlayer');if(!L)return;L.setAttribute('class',demo.phase);
+  if(!demo.pat){L.innerHTML='';return}
+  const {cols,rows,C,R,T}=wallGeo;if(demo.pat.length!==cols*rows.length)demo.pat=newPat();
+  let h='';
+  for(let c=0;c<cols;c++)rows.forEach((dw,ri)=>{const cx=c*C+C/2,cy=T+ri*C+C/2;h+=`<g class="dt" style="--d:${c*40+ri*35}ms;--e:${c*12}ms">${cellG(cx,cy,R,demo.pat[c*rows.length+ri],ROWC[dw],false,true)}</g>`});
+  L.innerHTML=h;
+}
+function demoCycle(){
+  if(!demo.on)return;
+  demo.pat=newPat();demo.phase='in';demoPaint();
+  const n=wallGeo.cols,tx=$('dtext');
+  demo.t=setTimeout(()=>{
+    tx.textContent=PHR[demo.i++%PHR.length];tx.classList.add('show');
+    demo.t=setTimeout(()=>{
+      demo.phase='out';const L=document.getElementById('dlayer');if(L)L.setAttribute('class','out');tx.classList.remove('show');
+      demo.t=setTimeout(()=>{demo.phase='';demo.pat=null;demoPaint();demo.t=setTimeout(demoCycle,4500)},n*12+700);
+    },3400);
+  },n*40+5*35+450);
+}
 function drawWall(){
   const t=new Date(),today=dkey(t);
   const rows=S.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7));
@@ -433,7 +466,12 @@ function drawWall(){
     });
   }
   const W=col*C,H=T+rows.length*C,g=$('mgrid');
-  g.setAttribute('width',W);g.setAttribute('height',H);g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.innerHTML=s;
+  wallGeo={cols:col,rows,C,R,T};
+  g.setAttribute('width',W);g.setAttribute('height',H);g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.innerHTML=s+'<g id="dlayer"></g>';
+  const want=!started();
+  if(want&&!demo.on){demo.on=true;$('dtext').hidden=false;demo.t=setTimeout(demoCycle,600)}
+  if(!want&&demo.on){demo.on=false;clearTimeout(demo.t);demo.phase='';demo.pat=null;$('dtext').hidden=true;$('dtext').classList.remove('show')}
+  if(demo.on)demoPaint();
   const l=$('wlab');l.setAttribute('width',LW);l.setAttribute('height',H);l.setAttribute('viewBox',`0 0 ${LW} ${H}`);
   l.innerHTML=rows.map((dw,ri)=>`<text x="0" y="${T+ri*C+C/2+4}">${'SMTWTFS'[dw]}</text>`).join('');
   $('wall').hidden=!rows.length;
@@ -445,16 +483,16 @@ $('wall').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.prev
 
 function scUrl(){return 'shortcuts://run-shortcut?name='+encodeURIComponent(S.sc||'Homework Done')}
 function toggle(id){
-  const c=context();if(!c.school)return;
-  const arr=new Set(S.done[c.key]||[]);
+  const c=context();if(!c.dk2)return;
+  const arr=new Set(S.done[c.dk2]||[]);
   arr.has(id)?arr.delete(id):(arr.add(id),popId=id);
-  S.done[c.key]=[...arr];
+  S.done[c.dk2]=[...arr];
   const keep=new Date();keep.setDate(keep.getDate()-14);const kk=dkey(keep);
   for(const k in S.done)if(k<kk)delete S.done[k];
   const old=new Date();old.setDate(old.getDate()-730);const ok2=dkey(old);for(const k in S.hist)if(k<ok2)delete S.hist[k];
   save();render();
   const n=c.items.length,all=c.items.every(i=>arr.has(i.id));
-  if(all&&n&&S.setup&&S.auto&&S.fired!==c.key){S.fired=c.key;save();setTimeout(()=>{location.href=scUrl()},900)}
+  if(c.school&&all&&n&&S.setup&&S.auto&&S.fired!==c.key){S.fired=c.key;save();setTimeout(()=>{location.href=scUrl()},900)}
 }
 
 /* swipe */
