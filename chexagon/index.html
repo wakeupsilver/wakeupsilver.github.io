@@ -649,6 +649,7 @@ addEventListener('appinstalled',()=>{bip=null;S.installed=1;save();showInstCard(
 function showInstCard(){const later=S.instLater&&S.instLater>dkey(new Date());$('instcard').hidden=standalone()||!!S.installed&&!bip||later}
 const shareIco='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M10 12H8v13h14V12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 4v14M10 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const addIco='<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="5" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 10v10M10 15h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const moreIco='<svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true" style="vertical-align:middle"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const appIco='<img src="icon-180.png" alt="">';
 function openInstall(next){
   afterInstall=next||null;
@@ -658,8 +659,8 @@ function openInstall(next){
   else if(framed)h=`<p style="margin:0">This is a preview. To install, open the real app page in your browser:</p><p style="margin:0"><a href="${LIVE}" target="_blank" rel="noopener" style="color:var(--fl);font-weight:800">${LIVE}</a></p><div class="row2"><button class="btn y" id="i-copy" type="button">Copy the link</button></div>`;
   else if(bip)h='<p style="margin:0">Your browser can install Chexagon for you. Tap Install now and confirm.</p><div class="row2"><button class="btn" id="i-go" type="button">Install now</button></div>';
   else if(isIOS)h=`<p style="margin:0">Apple only lets you do this part yourself, but it takes four taps:</p><ol class="ist">
-    <li>${shareIco}<span>Tap the <span class="kbd">Share</span> button${/iPhone|iPod/.test(UA)?' (if you don\'t see it, tap <span class="kbd">•••</span> first)':', at the top right of Safari'}.</span></li>
-    <li>${addIco}<span>Scroll down and tap <span class="kbd">Add to Home Screen</span>.</span></li>
+    <li>${shareIco}<span>Tap the <span class="kbd">Share</span> button. Don\'t see it? Tap <span class="kbd">•••</span> first.</span></li>
+    <li>${addIco}<span>Tap <span class="kbd">Add to Home Screen</span>. Don't see it? Scroll down, or tap <span class="kbd">${moreIco} View More</span> first.</span></li>
     <li><span>Leave <span class="kbd">Open as Web App</span> on, then tap <span class="kbd">Add</span>.</span></li>
     <li>${appIco}<span>Open Chexagon from its new icon on your Home Screen.</span></li></ol>${isSafari?'':'<p class="note" style="margin:0">Using another browser? Its Share menu has Add to Home Screen too. If not, open this page in Safari.</p>'}`+nextBtn;
   else if(isMac&&isSafari)h=`<ol class="ist"><li><span>In the menu bar, choose <span class="kbd">File</span> then <span class="kbd">Add to Dock</span>.</span></li><li><span>Click <span class="kbd">Add</span>. Chexagon now has its own Dock icon.</span></li><li>${appIco}<span>Want it to open every time the Mac starts? System Settings, General, Login Items, then + and pick Chexagon from Applications.</span></li></ol>`+nextBtn;
