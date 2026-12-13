@@ -233,11 +233,12 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
 <dialog id="set">
   <div>
     <h2>Settings</h2>
-    <div><label style="margin-bottom:6px">School days</label><div class="chips" id="s-days"></div><p class="note" style="margin:6px 0 0">The list shows on these days. Each task can also be set to only some of them.</p></div>
+    <div class="chips" id="s-sched"><button type="button" data-s="school">School</button><button type="button" data-s="home">Homeschool</button></div>
+    <div><label style="margin-bottom:6px">Assignment days</label><div class="chips" id="s-days"></div><p class="note" style="margin:6px 0 0">The list shows on these days. Each task can also be set to only some of them.</p></div>
     <div class="popbox">
       <label class="autorow" for="s-autop"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="4" r="2.6" fill="currentColor"/><rect x="7" y="10" width="26" height="22" rx="7" fill="currentColor"/><circle cx="15" cy="20" r="3.2" fill="var(--row)"/><circle cx="25" cy="20" r="3.2" fill="var(--row)"/><path d="M15 27h10" stroke="var(--row)" stroke-width="2.6" stroke-linecap="round"/><rect x="3" y="17" width="4" height="8" rx="2" fill="currentColor"/><rect x="33" y="17" width="4" height="8" rx="2" fill="currentColor"/></svg><span><b>Automatic</b><small>Strict at first, backs off as you prove yourself <button type="button" class="info" id="s-info" aria-label="How Automatic works" aria-expanded="false">i</button></small></span><input type="checkbox" id="s-autop" class="sw2"></label>
       <p class="note" id="s-autoinfo" hidden></p>
-      <div id="s-schedrow"><div class="chips" id="s-sched"><button type="button" data-s="school">School</button><button type="button" data-s="home">Homeschool</button></div><label class="startrow">Starts after <select id="s-start"></select></label></div>
+      <div id="s-schedrow"><label class="startrow">Starts after <select id="s-start"></select></label></div>
       <div id="s-manual">
         <label for="s-pop" style="display:block">Manual: <span id="s-popv" style="color:var(--fl)"></span></label>
         <input type="range" id="s-pop" min="0" max="4" step="1">
