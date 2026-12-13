@@ -284,8 +284,9 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
         <li><b>If</b> Code is <code>0</code>: <b>Stop This Shortcut</b></li>
         <li><b>Get File</b> <code>last-pop.txt</code> (Error If Not Found off), <b>Get Time Between Dates</b> it and Current Date in Minutes, call it <i>Since</i></li>
         <li><b>If</b> Code is <code>2</code> (often): <b>Get File</b> <code>pop-count.txt</code>, <b>Get Numbers</b>, <b>Calculate</b> + 1, call it <i>Count</i>. <b>If</b> Count is less than 3 <b>and</b> Since is less than 60: <b>Save File</b> Count to <code>pop-count.txt</code>, then <b>Stop</b></li>
-        <li><b>Otherwise</b>: <b>Dictionary</b> <code>1:0, 3:720, 4:1440, 5:240, 6:90</code>, <b>Get Value</b> for Code. <b>If</b> Since is less than it: <b>Stop</b></li>
-        <li><b>Save File</b> <code>0</code> to <code>pop-count.txt</code> and Current Date to <code>last-pop.txt</code>, Overwrite on</li>
+        <li><b>Otherwise</b>: <b>Dictionary</b> <code>1:0, 3:720, 4:1440, 5:60, 6:10</code>, <b>Get Value</b> for Code. <b>If</b> Since is less than it: <b>Stop</b></li>
+        <li><b>Get File</b> <code>pops-today.txt</code> (Error off), <b>Split Text</b> by <code>,</code>. If item 1 is Today, <i>Popped</i> = item 2, otherwise 0. <b>Dictionary</b> <code>4:1, 5:3, 6:10</code>, <b>Get Value</b> for Code; if there is one and Popped is at least it: <b>Stop</b></li>
+        <li><b>Save File</b> <code>0</code> to <code>pop-count.txt</code>, Current Date to <code>last-pop.txt</code>, and <i>Today</i>,<i>Popped + 1</i> to <code>pops-today.txt</code>, Overwrite on</li>
         <li><b>Open URLs</b> with this page's address</li>
       </ol>
       <div><button class="btn y" id="g-copy" type="button">Copy this page's address</button></div>
@@ -566,7 +567,7 @@ const wallRO=new ResizeObserver(()=>drawWall());wallRO.observe($('wall'));
 $('wall').addEventListener('click',e=>{const g=e.target.closest('[data-k]');openHist(g?g.dataset.k:undefined)});
 $('wall').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openHist()}});
 
-const MAN=[['0','0','No pop-ups. The list is here whenever you open it.'],['1','4','One pop-up a day until the list is done.'],['3','5','Up to 3 pop-ups a day, at least 4 hours apart, until the list is done.'],['10','6','Up to 10 pop-ups a day, at least 90 minutes apart, until the list is done.'],['Constant','1','A pop-up at every unlock until the list is done.']];
+const MAN=[['0','0','No pop-ups. The list is here whenever you open it.'],['1','4','One pop-up a day.'],['3','5','Up to 3 pop-ups a day, at least 1 hour apart, until the list is done.'],['10','6','Up to 10 pop-ups a day, at least 10 minutes apart, until the list is done.'],['Constant','1','A pop-up at every unlock until the list is done.']];
 const effMode=()=>S.autop?'auto':(S.manual??3);
 function nextSchool(){const d=new Date();for(let i=0;i<20;i++){d.setDate(d.getDate()+1);if(S.days.includes(d.getDay())&&!S.off[dkey(d)]&&!holiday(d))break}return dkey(d)}
 /* 24 hourly codes: 0 quiet, 1 every time, 2 every 90 min, 3 once until noon, 4 once a day */
