@@ -134,6 +134,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
 #h-day .it.no{opacity:.7}
 
 .inst{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.13);color:var(--on);border-radius:20px;padding:12px 14px;margin-top:16px;flex-wrap:wrap}
+.inst[hidden]{display:none}
 .inst img{width:52px;height:52px;border-radius:12px;flex:none}
 .inst div{flex:1;min-width:180px}
 .inst b{display:block;font:600 19px/1.2 Fredoka,ui-rounded,sans-serif}
@@ -198,6 +199,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
   <div style="margin-top:10px"><button class="add" id="add" type="button"><span class="hx"></span>Add something</button></div>
   <div style="text-align:center;margin-top:10px"><button class="hol" id="holbtn" type="button" hidden></button></div>
   <p id="hint">Tap a task to check it off. Swipe it left to edit or delete. Tap the hexagons for your history.</p>
+  <div class="inst" id="popcard" hidden><svg viewBox="0 0 40 40" aria-hidden="true" style="width:52px;height:52px;flex:none"><rect x="2" y="2" width="36" height="36" rx="9" fill="#FFD43B"/><path d="M20 10a7 7 0 0 0-7 7v5l-3 4h20l-3-4v-5a7 7 0 0 0-7-7zM17 28a3 3 0 0 0 6 0" fill="#2A1548"/></svg><div><b>Turn on pop-ups</b><span>A few minutes in the Shortcuts app. Then Chexagon pops up until the list is done.</span></div><button class="btn" id="popbtn" type="button">Set up</button></div>
   <div class="inst" id="instcard" hidden><img src="icon-180.png" alt=""><div><b>Finish early, feel great</b><span>Install the control center that pops up until your assignments are done.</span></div><button class="btn" id="instbtn" type="button">Install</button></div>
   <footer>
     <button class="btn" id="setbtn" type="button">Settings and pop-ups</button>
@@ -248,11 +250,10 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
       <p class="note" id="s-popd" style="margin:0"></p>
       <div id="s-popapply" hidden><button class="btn y" id="s-apply" type="button">Save to Shortcuts</button> <span class="note">Needed once after changing this.</span></div>
     </div>
-    <div><label class="tog"><input type="checkbox" id="s-hol"> Skip major holidays</label><p class="note" style="margin:4px 0 0">New Year's Day, Memorial Day, Fourth of July, Labor Day, Thanksgiving and the day after, Christmas Eve, Christmas Day, New Year's Eve. Other days off can be marked in History.</p></div>
-    <p class="note" id="s-status" style="margin:0"></p>
+    <div><label class="tog"><input type="checkbox" id="s-hol"> Skip major holidays</label><p class="note" style="margin:4px 0 0">New Year's Day, Memorial Day, Fourth of July, Labor Day, Thanksgiving and the day after, Christmas Eve, Christmas Day, New Year's Eve. For other days off, tap Today is a holiday under the list.</p></div>
     <div class="row2">
       <button class="btn alt grow" id="s-reset" type="button">Reset list to defaults</button>
-      <button class="btn y" id="s-guide" type="button">Pop-up setup</button>
+      <button class="hol" id="s-guide" type="button" style="color:var(--soft)">Redo pop-up setup</button>
       <button class="btn" id="s-close" type="button">Done</button>
     </div>
   </div>
@@ -679,7 +680,7 @@ $('holbtn').addEventListener('click',()=>{const k=dkey(new Date());if(S.off[k])d
 function openSet(){
   popUI();
   chips($('s-days'),[],S.days,true);$('s-hol').checked=S.hol!==false;
-  $('s-status').textContent=S.setup?'Pop-ups are set up on this device.':'Pop-ups are not set up yet.';
+  $('s-guide').hidden=!S.setup;
   $('set').showModal();
 }
 $('s-days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;S.days=S.days.includes(d)?S.days.filter(x=>x!==d):[...S.days,d].sort();b.setAttribute('aria-pressed',S.days.includes(d));save();render()});
@@ -699,7 +700,8 @@ function openGuide(){
 }
 $('g-test').addEventListener('click',writePlan);
 $('g-copy').addEventListener('click',async()=>{const u=location.href.split('#')[0].split('?')[0]+'?popup=1';try{await navigator.clipboard.writeText(u);$('g-copy').textContent='Copied'}catch(_){$('g-copy').textContent=u}});
-$('g-done').addEventListener('change',()=>{S.setup=$('g-done').checked;save();render()});
+$('g-done').addEventListener('change',()=>{S.setup=$('g-done').checked;save();render();showInstCard()});
+$('popbtn').addEventListener('click',openGuide);
 $('g-close').addEventListener('click',()=>$('guide').close());
 $('ask-yes').addEventListener('click',()=>{S.ask='yes';save();$('ask').close();if(standalone())openGuide();else openInstall(openGuide)});
 $('ask-no').addEventListener('click',()=>{S.ask='no';save();$('ask').close()});
@@ -730,7 +732,7 @@ const LIVE='https://wakeupsilver.github.io/chexagon/';
 let bip=null,afterInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;showInstCard()});
 addEventListener('appinstalled',()=>{bip=null;S.installed=1;save();showInstCard();$('i-body').innerHTML='<p style="margin:0;font-weight:700">Installed. Open Chexagon from your Home Screen, Dock or app list from now on.</p>'});
-function showInstCard(){$('instcard').hidden=standalone()||!!S.installed&&!bip}
+function showInstCard(){$('instcard').hidden=standalone()||!!S.installed&&!bip;$('popcard').hidden=!standalone()||!!S.setup}
 const shareIco='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M10 12H8v13h14V12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 4v14M10 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const addIco='<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="5" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 10v10M10 15h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const moreIco='<svg viewBox="0 0 16 10" width="14" height="9" aria-hidden="true" style="vertical-align:middle"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
