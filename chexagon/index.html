@@ -426,7 +426,7 @@ $('h-day').addEventListener('click',e=>{if(!e.target.closest('#h-off'))return;if
 $('h-close').addEventListener('click',()=>$('hist').close());
 let wallFirst=true;
 const isoWeek=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-((d.getDay()+6)%7));const y1=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-y1)/864e5-3+((y1.getDay()+6)%7))/7)};
-const PHR=['Make your month look like this','Little wins add up','Homework first. Then the fun.','Future you says thanks','Hexagonify your homework','Small steps, big year','Every day done moves you forward','Make it happen, one hex at a time'];
+const PHR=['Make your month look like this','Little wins add up','Homework first powers your day','Future you says thanks','Hexagonify your homework','Small steps, big year','Every day done moves you forward','Make it happen, one hex at a time'];
 const started=()=>Object.values(S.hist).some(h=>h&&h.d>0)||Object.values(S.done).some(a=>a&&a.length);
 const demo={on:false,t:null,phase:'',pat:null,i:0};let wallGeo=null;
 function newPat(){
