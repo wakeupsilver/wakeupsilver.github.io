@@ -28,17 +28,12 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--bu);outline-offset:2px}
 main{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-.wall{position:relative;border-radius:28px;background:#22126b;cursor:pointer;overflow:hidden}
-.wsc{overflow-x:auto;padding:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wall{display:flex;border-radius:28px;background:#22126b;cursor:pointer;overflow:hidden;padding:10px 14px 12px 12px}
+.wsc{overflow-x:auto;flex:1;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .wsc::-webkit-scrollbar{display:none}
-#mgrid{display:block}
-#intro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;pointer-events:none}
-#intro[hidden]{display:none}
-#intro .plate{background:#22126b;color:#fff;border-radius:20px;padding:10px 18px 10px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 0 0 6px #22126b,0 12px 36px rgba(0,0,0,.5);max-width:92%}
-#intro svg{width:clamp(44px,7vw,58px);height:auto;flex:none}
-#intro b{display:block;font:600 clamp(21px,3.6vw,30px)/1.05 Fredoka,ui-rounded,sans-serif}
-#intro span{display:block;margin-top:3px;font-weight:700;color:#FFD43B;font-size:14px;line-height:1.25}
-@media(max-width:520px){#intro span{display:none}}
+#mgrid,#wlab{display:block}
+#wlab{flex:none}
+.wall text{font:700 11px Nunito,ui-rounded,sans-serif;fill:rgba(255,255,255,.55)}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;color:var(--on);margin:20px 4px 14px;flex-wrap:wrap}
 header h1{font-size:clamp(34px,6vw,50px)}
 #sub{font-weight:700;opacity:.92;margin-top:6px}
@@ -133,8 +128,8 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
 <body>
 <main>
   <div class="wall" id="wall" role="button" tabindex="0" aria-label="Open history">
+    <svg id="wlab" aria-hidden="true"></svg>
     <div class="wsc" id="wsc"><svg id="mgrid" aria-hidden="true"></svg></div>
-    <div id="intro"><div class="plate"><svg viewBox="0 0 100 100" aria-hidden="true" id="ilogo"></svg><div><b>Hexagonify your homework</b><span>Every finished day lays a tile. Check one off to start your wall.</span></div></div></div>
   </div>
   <header>
     <div><h1 id="title">Homework first</h1><div id="sub"></div></div>
@@ -418,37 +413,37 @@ $('h-day').addEventListener('click',e=>{if(!e.target.closest('#h-off'))return;if
 $('h-close').addEventListener('click',()=>$('hist').close());
 $('histbtn').addEventListener('click',()=>openHist());
 let wallFirst=true;
-const started=()=>Object.values(S.hist).some(h=>h&&h.d>0);
+const isoWeek=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-((d.getDay()+6)%7));const y1=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-y1)/864e5-3+((y1.getDay()+6)%7))/7)};
 function drawWall(){
-  const t=new Date(),today=dkey(t),fresh=!started();
+  const t=new Date(),today=dkey(t);
   const rows=S.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7));
-  const box=$('wall').clientWidth-28,C=fresh?(box>600?30:28):(box>600?24:20),R=C*.44;
+  const LW=16,box=$('wall').clientWidth-26-LW,C=box>600?24:20,R=C*.44,T=15;
   const end=new Date(t);end.setHours(12);end.setDate(end.getDate()+(6-((end.getDay()+6)%7)));
   const need=Math.max(4,Math.floor(box/C));
-  let start=new Date(S.since+'T12:00:00');const min=new Date(end);min.setDate(end.getDate()-7*need+1);if(fresh||start>min)start=min;
+  let start=new Date(S.since+'T12:00:00');const min=new Date(end);min.setDate(end.getDate()-7*need+1);if(start>min)start=min;
   start.setDate(start.getDate()-((start.getDay()+6)%7));
   let s='',col=0;
   for(const w=new Date(start);w<=end;w.setDate(w.getDate()+7),col++){
+    const wk=isoWeek(w);
+    if(wk%5===0)s+=`<text x="${col*C+C/2}" y="10" text-anchor="middle">${wk}</text>`;
     rows.forEach((dw,ri)=>{
-      const d=new Date(w);d.setDate(w.getDate()+((dw+6)%7));const k=dkey(d),cx=col*C+C/2,cy=ri*C+C/2;
+      const d=new Date(w);d.setDate(w.getDate()+((dw+6)%7));const k=dkey(d),cx=col*C+C/2,cy=T+ri*C+C/2,st=status(k,dw);
       let g;
-      if(fresh){const x=(col*37+ri*11+col*ri*5)%23;g=cellG(cx,cy,R,x<3?0:x<6?1:3,ROWC[dw],false,true)}
-      else{const st=status(k,dw);
-        if(st==='off')g=`<polygon points="${hexPts(cx,cy,R*.32)}" fill="rgba(255,255,255,.28)"/>`;
-        else if(st==='fut')g=`<polygon points="${hexPts(cx,cy,R-.5)}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.2"/>`;
-        else g=cellG(cx,cy,R,level(k,st),ROWC[dw],k===today,true);}
-      s+=`<g data-k="${k}" class="${!fresh&&k===today&&popId?'popped':''}"><rect x="${cx-C/2}" y="${cy-C/2}" width="${C}" height="${C}" fill="transparent"/>${g}</g>`;
+      if(st==='off')g=`<polygon points="${hexPts(cx,cy,R*.32)}" fill="rgba(255,255,255,.28)"/>`;
+      else if(st==='fut')g=`<polygon points="${hexPts(cx,cy,R-.5)}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.2"/>`;
+      else g=cellG(cx,cy,R,level(k,st),ROWC[dw],k===today,true);
+      s+=`<g data-k="${k}" class="${k===today&&popId?'popped':''}"><rect x="${cx-C/2}" y="${cy-C/2}" width="${C}" height="${C}" fill="transparent"/>${g}</g>`;
     });
   }
-  const W=col*C,H=rows.length*C,g=$('mgrid');
+  const W=col*C,H=T+rows.length*C,g=$('mgrid');
   g.setAttribute('width',W);g.setAttribute('height',H);g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.innerHTML=s;
-  $('intro').hidden=!fresh;
+  const l=$('wlab');l.setAttribute('width',LW);l.setAttribute('height',H);l.setAttribute('viewBox',`0 0 ${LW} ${H}`);
+  l.innerHTML=rows.map((dw,ri)=>`<text x="0" y="${T+ri*C+C/2+4}">${'SMTWTFS'[dw]}</text>`).join('');
   $('wall').hidden=!rows.length;
   if(wallFirst){wallFirst=false;requestAnimationFrame(()=>{const m=$('wsc');m.scrollLeft=m.scrollWidth})}
 }
-$('ilogo').innerHTML=`<polygon points="${hexPts(50,51,47)}" fill="#fff"/><polygon points="${hexPts(50,51,40)}" fill="#FF5FA8"/>${tick(50,52,40,'#fff')}`;
 const wallRO=new ResizeObserver(()=>drawWall());wallRO.observe($('wall'));
-$('wall').addEventListener('click',e=>{const g=e.target.closest('[data-k]');openHist(!started()?undefined:g?g.dataset.k:undefined)});
+$('wall').addEventListener('click',e=>{const g=e.target.closest('[data-k]');openHist(g?g.dataset.k:undefined)});
 $('wall').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openHist()}});
 
 function scUrl(){return 'shortcuts://run-shortcut?name='+encodeURIComponent(S.sc||'Homework Done')}
