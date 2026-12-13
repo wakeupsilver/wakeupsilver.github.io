@@ -34,14 +34,19 @@ main{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) ma
 #mgrid,#wlab{display:block}
 #wlab{flex:none}
 .wall text{font:700 11px Nunito,ui-rounded,sans-serif;fill:rgba(255,255,255,.55)}
-#dlayer .dt{opacity:0;transform-box:fill-box;transform-origin:center}
-#dlayer.in .dt{animation:tin .55s cubic-bezier(.25,1.4,.5,1) forwards;animation-delay:var(--d)}
+#dlayer .dt{opacity:0}
+#dlayer.in .dt{opacity:1}
+#dlayer .tp,#dlayer .sh{transform-box:fill-box;transform-origin:center}
+#dlayer .sh{opacity:0}
+#dlayer.in .tp{animation:ride .95s cubic-bezier(.3,.7,.4,1) both;animation-delay:var(--d)}
+#dlayer.in .sh{animation:swell .95s ease-out both;animation-delay:var(--d)}
 #dlayer.out .dt{opacity:1;animation:tout .6s ease forwards;animation-delay:var(--e)}
-@keyframes tin{0%{opacity:0;transform:translateY(-16px) scale(.9,.08) skewX(-28deg)}55%{opacity:1;transform:translateY(3px) scale(1.04,1.15) skewX(6deg)}80%{transform:translateY(-1px) scale(1,.96) skewX(-2deg)}100%{opacity:1;transform:none}}
+@keyframes ride{0%{opacity:0;transform:translateY(8px) scale(.55)}30%{opacity:1;transform:translateY(-9px) scale(1.14)}60%{transform:translateY(2px) scale(.97)}82%{transform:translateY(-1px) scale(1.01)}100%{opacity:1;transform:none}}
+@keyframes swell{0%{opacity:0;transform:scale(.5)}30%{opacity:.6;transform:translateY(4px) scale(1.2,.85)}70%{opacity:.25;transform:translateY(1px) scale(1.05,.95)}100%{opacity:0;transform:none}}
 @keyframes tout{from{opacity:1}to{opacity:0}}
 #dtext{margin:10px 4px 0;min-height:22px;color:#fff;font:600 17px/1.3 Fredoka,ui-rounded,sans-serif;text-align:center;opacity:0;transition:opacity .5s}
 #dtext.show{opacity:1}
-@media (prefers-reduced-motion:reduce){#dlayer.in .dt{animation:none;opacity:1}#dlayer.out .dt{animation:none;opacity:0}#dtext{transition:none}}
+@media (prefers-reduced-motion:reduce){#dlayer.in .tp,#dlayer.in .sh{animation:none}#dlayer.out .dt{animation:none;opacity:0}#dtext{transition:none}}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;color:var(--on);margin:20px 4px 14px;flex-wrap:wrap}
 header h1{font-size:clamp(34px,6vw,50px)}
 #sub{font-weight:700;opacity:.92;margin-top:6px}
@@ -444,8 +449,7 @@ function demoPaint(){
   for(let c=0;c<cols;c++)rows.forEach((dw,ri)=>{
     const lv=demo.pat[c*rows.length+ri];if(lv<0)return;
     const cx=c*C+C/2,cy=T+ri*C+C/2,rel=Math.min(Math.max(c-v0,0),vis),col=ROWC[dw];
-    const depth=lv===3?`<polygon points="${hexPts(cx,cy+R*.3,R)}" fill="${col}"/><polygon points="${hexPts(cx,cy+R*.3,R)}" fill="rgba(10,4,40,.5)"/>`:'';
-    h+=`<g class="dt" style="--d:${rel*38+ri*45}ms;--e:${rel*10}ms">${depth}${cellG(cx,cy,R,lv,col,false,true)}</g>`;
+    h+=`<g class="dt" style="--d:${rel*38+ri*45}ms;--e:${rel*10}ms"><polygon class="sh" points="${hexPts(cx,cy+R*.25,R*1.05)}" fill="rgba(5,0,30,.75)"/><g class="tp">${cellG(cx,cy,R,lv,col,false,true)}</g></g>`;
   });
   L.innerHTML=h;
 }
@@ -457,7 +461,7 @@ function demoCycle(){
   demo.t=setTimeout(()=>{
     demo.phase='out';const L=document.getElementById('dlayer');if(L)L.setAttribute('class','out');tx.classList.remove('show');
     demo.t=setTimeout(()=>{demo.phase='';demo.pat=null;demoPaint();demo.t=setTimeout(demoCycle,4000)},vis*10+700);
-  },vis*38+5*45+600+3400);
+  },vis*38+5*45+950+3400);
 }
 function drawWall(){
   const t=new Date(),today=dkey(t);
