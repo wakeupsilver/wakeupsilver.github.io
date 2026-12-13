@@ -17,7 +17,7 @@ PLAN = `TODAY,TODAYPLAN,NEXT,NEXTPLAN`
   - 0 quiet
   - 1 pop up every time
   - 2 at most every 90 minutes
-  - 3 at most every 720 minutes (one in the morning)
+  - 3 at most every 720 minutes (one early reminder)
   - 4 at most once a day
 - Any day after NEXT (a school day was missed) = pop up every time.
 - No file yet (day one) = pop up every time.
@@ -48,5 +48,5 @@ PLAN = `TODAY,TODAYPLAN,NEXT,NEXTPLAN`
 
 ## 3. Automations (Shortcuts > Automation), each Run Immediately -> Homework Check
 
-- Time of Day, weekly Mon-Fri: 8 AM, 12 PM, 1:30 PM, 3 PM, 4 PM, 5 PM, 6 PM.
+- Time of Day, weekly Mon-Fri. School: 3:30 PM, 5 PM, 6 PM, 7 PM, 7:30 PM, 8 PM, 8:30 PM. Homeschool: 8 AM, 12 PM, 1:30 PM, 3 PM, 4 PM, 5 PM, 6 PM.
 - App Is Opened: games and streaming apps (not YouTube or Khan Academy).

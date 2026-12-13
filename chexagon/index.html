@@ -213,6 +213,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
   <div>
     <h2>Settings</h2>
     <div><label style="margin-bottom:6px">School days</label><div class="chips" id="s-days"></div><p class="note" style="margin:6px 0 0">The list shows on these days. Each task can also be set to only some of them.</p></div>
+    <div><label style="margin-bottom:6px">Schedule</label><div class="chips" id="s-sched"><button type="button" data-s="school">School</button><button type="button" data-s="home">Homeschool</button></div></div>
     <div><label for="s-pop" style="display:block">Pop up: <span id="s-popv" style="color:var(--fl)"></span></label>
       <input type="range" id="s-pop" min="0" max="4" step="1">
       <div class="plabs" id="s-plabs"></div>
@@ -265,7 +266,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
       <h3>3. Make it pop up</h3>
       <p class="note" style="margin:0">Shortcuts, then Automation, then New Automation. Set each to Run Immediately and run <code>Homework Check</code>.</p>
       <ol class="steps">
-        <li><b>Time of Day</b>, Weekly, Monday to Friday. Add several: for example 8 AM, 12 PM, 1:30 PM, 3 PM, 4 PM, 5 PM, 6 PM. The plan decides which ones actually pop up.</li>
+        <li><b>Time of Day</b>, Weekly, Monday to Friday. Add several: <span id="g-times"></span>. The plan decides which ones actually pop up.</li>
         <li><b>App</b>, Is Opened, choose the "other stuff" apps: games, streaming. Leave out YouTube and Khan Academy, or the Start buttons will bounce back here.</li>
       </ol>
     </div>
@@ -315,6 +316,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.items))S={v:1,items:defaults(),days:[1,2,3,4,5],done:{},ask:null,setup:false,auto:true,sc:'Homework Done',fired:''};
 S.hist=S.hist||{};if(S.popV!==2){S.pop=1;S.popSaved=null;S.popV=2}
+if(!S.sched)S.sched='school';
 {const RN={'Make your bed':'Make bed','Do your exercises':'Do exercises','Do your math':'Do math'};S.items.forEach(i=>{if(RN[i.t])i.t=RN[i.t]})}S.off=S.off||{};
 if(!S.since){const ks=Object.keys(S.done||{}).sort();const t=new Date();S.since=ks[0]||(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'))}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -545,8 +547,9 @@ function plan(m,streakN){
   const H=f=>Array.from({length:24},(_,h)=>f(h)).join('');
   if(m===0)return '1'.repeat(24);if(m===2)return '2'.repeat(24);if(m===3)return '4'.repeat(24);if(m===4)return '0'.repeat(24);
   if(streakN<1)return '1'.repeat(24);
-  if(streakN<3)return H(h=>h<15?'2':'1');
-  return H(h=>h<12?'3':h<15?'2':'1');
+  const [a,b]=S.sched==='home'?[12,15]:[17,19];
+  if(streakN<3)return H(h=>h<b?'2':'1');
+  return H(h=>h<a?'3':h<b?'2':'1');
 }
 function payload(){
   const c=context(),h=S.hist[c.key],done=c.school&&h&&h.n&&h.d===h.n,m=S.pop??1,st=streak();
@@ -658,6 +661,7 @@ $('setbtn').addEventListener('click',openSet);
 
 /* permission + guide */
 function openGuide(){
+  $('g-times').textContent=S.sched==='home'?'8 AM, 12 PM, 1:30 PM, 3 PM, 4 PM, 5 PM, 6 PM':'3:30 PM, 5 PM, 6 PM, 7 PM, 7:30 PM, 8 PM, 8:30 PM';
   $('g-name').textContent=S.sc;$('g-done').checked=S.setup;
   const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   $('g-home').textContent=standalone?'Chexagon is on your Home Screen. Three short steps to make it pop up.':'Install Chexagon first with the Install button on the main screen, then open it from your Home Screen and come back here.';
@@ -670,12 +674,15 @@ $('g-close').addEventListener('click',()=>$('guide').close());
 $('ask-yes').addEventListener('click',()=>{S.ask='yes';save();$('ask').close();if(standalone())openGuide();else openInstall(openGuide)});
 $('ask-no').addEventListener('click',()=>{S.ask='no';save();$('ask').close()});
 $('offbtn').addEventListener('click',()=>{S.fired=dkey(new Date());save();writePlan()});
-function popUI(){const m=S.pop??1;$('s-pop').value=m;$('s-popv').textContent=PM[m];$('s-popd').textContent=PD[m];
+function popUI(){const m=S.pop??1,hm=S.sched==='home';$('s-pop').value=m;$('s-popv').textContent=PM[m];
+  $('s-popd').textContent=m===1?`Starts strict and backs off as you prove yourself. Every time on day one and after a missed day. Then once ${hm?'in the morning':'before 5 PM'}, now and then ${hm?'from noon to 3':'from 5 to 7 PM'}, and every time after ${hm?'3':'7'} until the list is done.`:PD[m];
+  $('s-sched').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.sched));
   $('s-plabs').innerHTML=PM.map((x,i)=>`<button type="button" data-m="${i}" class="${i&&i<4?'mid':''}" aria-pressed="${i===m}">${x}</button>`).join('');
-  $('s-popapply').hidden=!S.setup||S.popSaved===m}
+  $('s-popapply').hidden=!S.setup||(S.popSaved===m&&S.schedSaved===S.sched)}
 $('s-pop').addEventListener('input',()=>{S.pop=+$('s-pop').value;save();popUI()});
 $('s-plabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.pop=+b.dataset.m;save();popUI()});
-$('s-apply').addEventListener('click',()=>{S.popSaved=S.pop??1;save();writePlan()});
+$('s-apply').addEventListener('click',()=>{S.popSaved=S.pop??1;S.schedSaved=S.sched;save();writePlan()});
+$('s-sched').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sched=b.dataset.s;save();popUI()});
 
 /* install */
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
