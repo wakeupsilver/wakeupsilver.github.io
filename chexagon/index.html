@@ -34,19 +34,9 @@ main{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) ma
 #mgrid,#wlab{display:block}
 #wlab{flex:none}
 .wall text{font:700 11px Nunito,ui-rounded,sans-serif;fill:rgba(255,255,255,.55)}
-#dlayer .dt{opacity:0}
-#dlayer.in .dt{opacity:1}
-#dlayer .tp,#dlayer .sh{transform-box:fill-box;transform-origin:center}
-#dlayer .sh{opacity:0}
-#dlayer.in .tp{animation:ride .95s cubic-bezier(.3,.7,.4,1) both;animation-delay:var(--d)}
-#dlayer.in .sh{animation:swell .95s ease-out both;animation-delay:var(--d)}
-#dlayer.out .dt{opacity:1;animation:tout .6s ease forwards;animation-delay:var(--e)}
-@keyframes ride{0%{opacity:0;transform:translateY(8px) scale(.55)}30%{opacity:1;transform:translateY(-9px) scale(1.14)}60%{transform:translateY(2px) scale(.97)}82%{transform:translateY(-1px) scale(1.01)}100%{opacity:1;transform:none}}
-@keyframes swell{0%{opacity:0;transform:scale(.5)}30%{opacity:.6;transform:translateY(4px) scale(1.2,.85)}70%{opacity:.25;transform:translateY(1px) scale(1.05,.95)}100%{opacity:0;transform:none}}
-@keyframes tout{from{opacity:1}to{opacity:0}}
 #dtext{margin:10px 4px 0;min-height:22px;color:#fff;font:600 17px/1.3 Fredoka,ui-rounded,sans-serif;text-align:center;opacity:0;transition:opacity .5s}
 #dtext.show{opacity:1}
-@media (prefers-reduced-motion:reduce){#dlayer.in .tp,#dlayer.in .sh{animation:none}#dlayer.out .dt{animation:none;opacity:0}#dtext{transition:none}}
+@media (prefers-reduced-motion:reduce){#dtext{transition:none}}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;color:var(--on);margin:20px 4px 14px;flex-wrap:wrap}
 header h1{font-size:clamp(34px,6vw,50px)}
 #sub{font-weight:700;opacity:.92;margin-top:6px}
@@ -503,26 +493,55 @@ function newPat(){
   return out;
 }
 function demoPaint(){
-  const L=document.getElementById('dlayer');if(!L)return;L.setAttribute('class',demo.phase);
-  if(!demo.pat){L.innerHTML='';return}
+  const L=document.getElementById('dlayer');if(!L)return;
+  if(!demo.pat){L.innerHTML='';demo.tiles=[];return}
   const {cols,rows,C,R,T}=wallGeo;if(demo.pat.length!==cols*rows.length)demo.pat=newPat();
   const sc=$('wsc'),v0=Math.max(0,Math.floor(sc.scrollLeft/C)),vis=Math.ceil(sc.clientWidth/C)+1;
-  let h='';
+  let h='';const tiles=[];
   for(let c=0;c<cols;c++)rows.forEach((dw,ri)=>{
     const lv=demo.pat[c*rows.length+ri];if(lv<0)return;
-    const cx=c*C+C/2,cy=T+ri*C+C/2,rel=Math.min(Math.max(c-v0,0),vis),col=ROWC[dw];
-    h+=`<g class="dt" style="--d:${rel*38+ri*45}ms;--e:${rel*10}ms"><polygon class="sh" points="${hexPts(cx,cy+R*.25,R*1.05)}" fill="rgba(5,0,30,.75)"/><g class="tp">${cellG(cx,cy,R,lv,col,false,true)}</g></g>`;
+    const cx=c*C+C/2,cy=T+ri*C+C/2,rel=Math.min(Math.max(c-v0,0),vis);
+    tiles.push({cx,cy,d:rel*38+ri*45,e:rel*10});
+    h+=`<g class="dt" opacity="0"><polygon class="sh" opacity="0" points="${hexPts(cx,cy+R*.25,R*1.05)}" fill="rgba(5,0,30,.75)"/><g class="tp">${cellG(cx,cy,R,lv,ROWC[rows[ri]===undefined?dw:dw],false,true)}</g></g>`;
   });
-  L.innerHTML=h;
+  L.innerHTML=h;const gs=L.querySelectorAll('.dt');tiles.forEach((t,i)=>{t.g=gs[i];t.tp=gs[i].lastChild;t.sh=gs[i].firstChild});demo.tiles=tiles;
+}
+/* frame-by-frame wave: works in every browser, gentle fade-only version under Reduce Motion */
+const lerpK=(k,p)=>{for(let i=1;i<k.length;i++)if(p<=k[i][0]){const a=k[i-1],b=k[i],f=(p-a[0])/(b[0]-a[0]);return a.slice(1).map((v,j)=>v+(b[j+1]-v)*f)}return k[k.length-1].slice(1)};
+const RIDE=[[0,8,.55,0],[.3,-9,1.14,1],[.6,2,.97,1],[.82,-1,1.01,1],[1,0,1,1]];
+const SWELL=[[0,0,.5,.5,0],[.3,4,1.2,.85,.6],[.7,1,1.05,.95,.25],[1,0,1,1,0]];
+function animTiles(kind,done){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now(),D=kind==='in'?(reduce?500:950):600;
+  const step=now=>{
+    if(!demo.on||!demo.tiles){return}
+    let live=false;
+    for(const t of demo.tiles){
+      const p=(now-t0-(kind==='in'?t.d:t.e))/D;
+      if(p<0){live=true;continue}
+      if(kind==='out'){const o=Math.max(0,1-p);t.g.setAttribute('opacity',o);if(p<1)live=true;continue}
+      if(p>=1){if(t.done)continue;t.done=1;t.g.setAttribute('opacity',1);t.tp.removeAttribute('transform');t.sh.setAttribute('opacity',0);continue}
+      live=true;
+      if(reduce){t.g.setAttribute('opacity',Math.min(1,p*1.5));continue}
+      const [y,sc,o]=lerpK(RIDE,p),[sy,sx,sy2,so]=lerpK(SWELL,p);
+      t.g.setAttribute('opacity',o);
+      t.tp.setAttribute('transform',`translate(${t.cx} ${t.cy+y}) scale(${sc}) translate(${-t.cx} ${-t.cy})`);
+      t.sh.setAttribute('opacity',so);
+      t.sh.setAttribute('transform',`translate(${t.cx} ${t.cy+sy}) scale(${sx} ${sy2}) translate(${-t.cx} ${-t.cy})`);
+    }
+    if(live)demo.raf=requestAnimationFrame(step);else done&&done();
+  };
+  cancelAnimationFrame(demo.raf);demo.raf=requestAnimationFrame(step);
 }
 function demoCycle(){
   if(!demo.on)return;
-  demo.pat=newPat();demo.phase='in';demoPaint();
-  const tx=$('dtext'),vis=Math.ceil($('wsc').clientWidth/wallGeo.C)+1;
+  demo.pat=newPat();demoPaint();
+  const tx=$('dtext');
   tx.textContent=PHR[demo.i++%PHR.length];tx.classList.add('show');
+  animTiles('in');
+  const vis=Math.ceil($('wsc').clientWidth/wallGeo.C)+1;
   demo.t=setTimeout(()=>{
-    demo.phase='out';const L=document.getElementById('dlayer');if(L)L.setAttribute('class','out');tx.classList.remove('show');
-    demo.t=setTimeout(()=>{demo.phase='';demo.pat=null;demoPaint();demo.t=setTimeout(demoCycle,4000)},vis*10+700);
+    tx.classList.remove('show');
+    animTiles('out',()=>{demo.pat=null;demoPaint();demo.t=setTimeout(demoCycle,4000)});
   },vis*38+5*45+950+3400);
 }
 function drawWall(){
@@ -552,8 +571,8 @@ function drawWall(){
   g.setAttribute('width',W);g.setAttribute('height',H);g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.innerHTML=s+'<g id="dlayer"></g>';
   const want=!started();
   if(want&&!demo.on){demo.on=true;$('dtext').hidden=false;demo.t=setTimeout(demoCycle,600)}
-  if(!want&&demo.on){demo.on=false;clearTimeout(demo.t);demo.phase='';demo.pat=null;$('dtext').hidden=true;$('dtext').classList.remove('show')}
-  if(demo.on)demoPaint();
+  if(!want&&demo.on){demo.on=false;clearTimeout(demo.t);cancelAnimationFrame(demo.raf);demo.phase='';demo.pat=null;$('dtext').hidden=true;$('dtext').classList.remove('show')}
+  if(demo.on&&demo.pat){demoPaint();(demo.tiles||[]).forEach(t=>{t.g.setAttribute('opacity',1);t.done=1})}
   const l=$('wlab');l.setAttribute('width',LW);l.setAttribute('height',H);l.setAttribute('viewBox',`0 0 ${LW} ${H}`);
   l.innerHTML=rows.map((dw,ri)=>`<text x="0" y="${T+ri*C+C/2+4}">${'SMTWTFS'[dw]}</text>`).join('');
   $('wall').hidden=!rows.length;
@@ -786,7 +805,7 @@ render();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 setInterval(render,60000);
 /* updates: check GitHub for a newer version whenever the app comes to the front */
-const APP_V=35;
+const APP_V=36;
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
 let lastCheck=0,newV=0;
