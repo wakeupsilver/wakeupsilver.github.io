@@ -233,7 +233,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
       <div id="s-schedrow"><div class="chips" id="s-sched"><button type="button" data-s="school">School</button><button type="button" data-s="home">Homeschool</button></div></div>
       <div id="s-manual">
         <label for="s-pop" style="display:block">Manual: <span id="s-popv" style="color:var(--fl)"></span></label>
-        <input type="range" id="s-pop" min="0" max="3" step="1">
+        <input type="range" id="s-pop" min="0" max="4" step="1">
         <div class="plabs" id="s-plabs"></div>
       </div>
       <p class="note" id="s-popd" style="margin:0"></p>
@@ -274,7 +274,7 @@ dialog#hist{width:min(760px,calc(100vw - 24px))}
         <li><b>If</b> Code is <code>0</code>: <b>Stop This Shortcut</b></li>
         <li><b>Get File</b> <code>last-pop.txt</code> (Error If Not Found off), <b>Get Time Between Dates</b> it and Current Date in Minutes, call it <i>Since</i></li>
         <li><b>If</b> Code is <code>2</code> (often): <b>Get File</b> <code>pop-count.txt</code>, <b>Get Numbers</b>, <b>Calculate</b> + 1, call it <i>Count</i>. <b>If</b> Count is less than 3 <b>and</b> Since is less than 60: <b>Save File</b> Count to <code>pop-count.txt</code>, then <b>Stop</b></li>
-        <li><b>Otherwise</b>: <b>Dictionary</b> <code>1:0, 3:720, 4:1440</code>, <b>Get Value</b> for Code. <b>If</b> Since is less than it: <b>Stop</b></li>
+        <li><b>Otherwise</b>: <b>Dictionary</b> <code>1:0, 3:720, 4:1440, 5:240, 6:90</code>, <b>Get Value</b> for Code. <b>If</b> Since is less than it: <b>Stop</b></li>
         <li><b>Save File</b> <code>0</code> to <code>pop-count.txt</code> and Current Date to <code>last-pop.txt</code>, Overwrite on</li>
         <li><b>Open URLs</b> with this page's address</li>
       </ol>
@@ -334,6 +334,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.items))S={v:1,items:defaults(),days:[1,2,3,4,5],done:{},ask:null,setup:false,auto:true,sc:'Homework Done',fired:''};
 S.hist=S.hist||{};if(S.popV!==3){S.autop=S.pop==null||S.pop===1;S.manual={0:0,2:1,3:2,4:3}[S.pop]??0;S.popSaved=null;S.popV=3}
+if(S.popV!==4){S.manual=[4,3,1,0][S.manual??0]??3;S.popSaved=null;S.popV=4}
 if(!S.sched)S.sched='school';
 {const RN={'Make your bed':'Make bed','Do your exercises':'Do exercises','Do your math':'Do math'};S.items.forEach(i=>{if(RN[i.t])i.t=RN[i.t]})}S.off=S.off||{};
 if(!S.since){const ks=Object.keys(S.done||{}).sort();const t=new Date();S.since=ks[0]||(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'))}
@@ -555,16 +556,15 @@ const wallRO=new ResizeObserver(()=>drawWall());wallRO.observe($('wall'));
 $('wall').addEventListener('click',e=>{const g=e.target.closest('[data-k]');openHist(g?g.dataset.k:undefined)});
 $('wall').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openHist()}});
 
-const PM=['Always','Often','Once','Never'],MAPM=[0,2,3,4];
-const PD=['Pops up every time until the list is done.','Pops up often until the list is done: every 3rd unlock, or after an hour without one.','Pops up once a day until the list is done.','No pop-ups. The list is here whenever you open it.'];
-const effMode=()=>S.autop?1:MAPM[S.manual||0];
+const MAN=[['0','0','No pop-ups. The list is here whenever you open it.'],['1','4','One pop-up a day until the list is done.'],['3','5','Up to 3 pop-ups a day, at least 4 hours apart, until the list is done.'],['10','6','Up to 10 pop-ups a day, at least 90 minutes apart, until the list is done.'],['Constant','1','A pop-up at every unlock until the list is done.']];
+const effMode=()=>S.autop?'auto':(S.manual??3);
 function nextSchool(){const d=new Date();for(let i=0;i<20;i++){d.setDate(d.getDate()+1);if(S.days.includes(d.getDay())&&!S.off[dkey(d)]&&!holiday(d))break}return dkey(d)}
 /* 24 hourly codes: 0 quiet, 1 every time, 2 every 90 min, 3 once until noon, 4 once a day */
 const startHour=()=>S.sched==='home'?(S.startH??9):(S.startS??15);
 const hourName=h=>(h%12||12)+(h<12?' AM':' PM');
 function plan(m,streakN){
   const H=f=>Array.from({length:24},(_,h)=>f(h)).join('');
-  if(m===0)return '1'.repeat(24);if(m===2)return '2'.repeat(24);if(m===3)return '4'.repeat(24);if(m===4)return '0'.repeat(24);
+  if(m!=='auto')return MAN[m][1].repeat(24);
   if(streakN<1)return '1'.repeat(24);
   const st=startHour();
   return H(h=>h<st?'0':h<st+2?'3':h<st+4?'2':'1');
@@ -695,12 +695,12 @@ $('g-close').addEventListener('click',()=>$('guide').close());
 $('ask-yes').addEventListener('click',()=>{S.ask='yes';save();$('ask').close();if(standalone())openGuide();else openInstall(openGuide)});
 $('ask-no').addEventListener('click',()=>{S.ask='no';save();$('ask').close()});
 $('offbtn').addEventListener('click',()=>{S.fired=dkey(new Date());save();writePlan()});
-function popUI(){const m=S.manual||0,a=!!S.autop,hm=S.sched==='home';
+function popUI(){const m=S.manual??3,a=!!S.autop,hm=S.sched==='home';
   $('s-autop').checked=a;$('s-pop').value=m;$('s-pop').disabled=a;$('s-manual').classList.toggle('dim',a);$('s-schedrow').hidden=!a;
-  $('s-popv').textContent=a?'off':PM[m];
-  $('s-plabs').innerHTML=PM.map((x,i)=>`<button type="button" data-m="${i}" aria-pressed="${!a&&i===m}" ${a?'disabled':''}>${x}</button>`).join('');
+  $('s-popv').textContent=a?'off':m===0?'no pop-ups':m===4?'constant until done':MAN[m][0]+(m===1?' pop-up a day':' pop-ups a day');
+  $('s-plabs').innerHTML=MAN.map(x=>x[0]).map((x,i)=>`<button type="button" data-m="${i}" aria-pressed="${!a&&i===m}" ${a?'disabled':''}>${x}</button>`).join('');
   if(a){const st=startHour();$('s-popd').innerHTML=`Pop-ups: After <select id="s-start" aria-label="Start time">${Array.from({length:16},(_,k)=>k+6).map(h=>`<option value="${h}" ${h===st?'selected':''}>${hourName(h)}</option>`).join('')}</select> pop-ups start and ramp up as it gets later. Day 1, or after a missed day, pop-ups at every device unlock.`}
-  else $('s-popd').textContent=PD[m];
+  else $('s-popd').textContent=MAN[m][2];
   $('s-sched').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.sched));
   $('s-popapply').hidden=!S.setup||(S.popSaved===effMode()&&S.schedSaved===S.sched&&S.startSaved===startHour())}
 $('s-pop').addEventListener('input',()=>{S.manual=+$('s-pop').value;save();popUI()});

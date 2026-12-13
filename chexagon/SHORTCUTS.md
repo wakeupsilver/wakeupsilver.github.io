@@ -19,6 +19,8 @@ PLAN = `TODAY,TODAYPLAN,NEXT,NEXTPLAN`
   - 2 often: every 3rd unlock (trigger), or the next trigger once 60+ minutes have passed since the last pop-up
   - 3 at most every 720 minutes (one early reminder)
   - 4 at most once a day
+  - 5 at most every 240 minutes (3 a day)
+  - 6 at most every 90 minutes (10 a day)
 - Any day after NEXT (a school day was missed) = pop up every time.
 - No file yet (day one) = pop up every time.
 
@@ -47,7 +49,7 @@ PLAN = `TODAY,TODAYPLAN,NEXT,NEXTPLAN`
      If Count < 3:
        If Since < 60: Save File Count -> `pop-count.txt` (Overwrite on); Stop This Shortcut
    Otherwise:
-     Dictionary {1: 0, 3: 720, 4: 1440} -> Get Value for Code -> Gap
+     Dictionary {1: 0, 3: 720, 4: 1440, 5: 240, 6: 90} -> Get Value for Code -> Gap
      If Since < Gap: Stop This Shortcut
 9. Save File `0` -> `pop-count.txt`, and Current Date -> `last-pop.txt` (Overwrite on).
 10. Open URLs: https://wakeupsilver.github.io/chexagon/?popup=1
