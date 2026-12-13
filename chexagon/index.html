@@ -775,7 +775,28 @@ render();
 },1000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 setInterval(render,60000);
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+/* updates: check GitHub for a newer version whenever the app comes to the front */
+const APP_V=32;
+let swReg=null;
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
+let lastCheck=0,newV=0;
+async function checkUpdate(force){
+  if(location.protocol!=='https:'||framed)return;
+  const now=Date.now();if(!force&&now-lastCheck<3600e3)return;lastCheck=now;
+  try{const r=await fetch('version.json?t='+now,{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    const v=+j.v;let tried=0;try{tried=+sessionStorage.getItem('chx.tried')||0}catch(_){}
+    if(v>APP_V&&v!==tried){newV=v;try{swReg&&swReg.update()}catch(_){}applyUpdate()}}catch(_){}
+}
+async function applyUpdate(){
+  if(!newV)return;
+  if(document.querySelector('dialog[open]')||drag){setTimeout(applyUpdate,3000);return}
+  try{sessionStorage.setItem('chx.tried',newV)}catch(_){}
+  try{await fetch(location.pathname,{cache:'reload'})}catch(_){}
+  location.reload();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setInterval(()=>checkUpdate(),3600e3);
+checkUpdate(true);
 }
 </script>
 </body>
