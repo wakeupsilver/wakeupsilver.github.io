@@ -617,7 +617,11 @@ $('ask-no').addEventListener('click',()=>{S.ask='no';save();$('ask').close()});
 $('offbtn').addEventListener('click',()=>{S.fired=dkey(new Date());save();location.href=scUrl()});
 
 render();
-if(!S.ask)setTimeout(()=>{try{$('ask').showModal()}catch(_){}},400);
+if(!S.ask){let seen=0;const askTimer=setInterval(()=>{
+  if(S.ask){clearInterval(askTimer);return}
+  if(document.hidden)return;
+  if(++seen>=20&&!document.querySelector('dialog[open]')&&!drag){clearInterval(askTimer);try{$('ask').showModal()}catch(_){}}
+},1000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 setInterval(render,60000);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
